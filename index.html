@@ -1,0 +1,2708 @@
+<!DOCTYPE html>
+<html lang="ru" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Генератор шуток и цитат</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-base: #12122a;
+      --bg-base-2: #1a1a2e;
+      --bg-base-3: #241b3a;
+      --card-bg: rgba(255, 255, 255, 0.07);
+      --card-border: rgba(255, 255, 255, 0.15);
+      --text-main: #f1f1f7;
+      --text-muted: #b8b8d0;
+      --btn-text: #1a1a2e;
+      --shadow-strong: rgba(0, 0, 0, 0.45);
+      --quote-mark: rgba(255, 255, 255, 0.08);
+      --input-bg: rgba(255, 255, 255, 0.08);
+      --input-border: rgba(255, 255, 255, 0.18);
+    }
+
+    body.light {
+      --bg-base: #f4f1ea;
+      --bg-base-2: #ece7dd;
+      --bg-base-3: #e3dccd;
+      --card-bg: rgba(255, 255, 255, 0.65);
+      --card-border: rgba(0, 0, 0, 0.08);
+      --text-main: #1f1f2e;
+      --text-muted: #5a5a70;
+      --btn-text: #1a1a2e;
+      --shadow-strong: rgba(80, 70, 50, 0.18);
+      --quote-mark: rgba(0, 0, 0, 0.07);
+      --input-bg: rgba(255, 255, 255, 0.8);
+      --input-border: rgba(0, 0, 0, 0.12);
+    }
+
+    body {
+      --accent-1: #e9c46a;
+      --accent-2: #f4a261;
+      --accent-3: #8ecae6;
+    }
+
+    html, body { min-height: 100%; }
+
+    body {
+      background:
+        radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--accent-3) 22%, transparent), transparent 45%),
+        radial-gradient(circle at 85% 75%, color-mix(in srgb, var(--accent-1) 20%, transparent), transparent 45%),
+        radial-gradient(circle at 50% 110%, color-mix(in srgb, var(--accent-2) 18%, transparent), transparent 50%),
+        linear-gradient(135deg, var(--bg-base) 0%, var(--bg-base-2) 45%, var(--bg-base-3) 100%);
+      background-attachment: fixed;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 24px 40px;
+      overflow-x: hidden;
+      position: relative;
+      transition: background 0.4s ease, color 0.3s ease;
+    }
+
+    .bg-blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.45;
+      z-index: 0;
+      pointer-events: none;
+      animation: float 14s ease-in-out infinite;
+      transition: background 0.5s ease;
+    }
+    .bg-blob.one   { width: 320px; height: 320px; background: var(--accent-3); top: -100px; left: -80px; }
+    .bg-blob.two   { width: 280px; height: 280px; background: var(--accent-1); bottom: -90px; right: -70px; animation-delay: -6s; }
+    .bg-blob.three { width: 200px; height: 200px; background: var(--accent-2); top: 40%; right: 10%; opacity: 0.22; animation-delay: -3s; }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50%      { transform: translate(20px, -30px) scale(1.08); }
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      z-index: 5;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    body.light .top-bar {
+      background: rgba(255, 255, 255, 0.55);
+      border-color: rgba(255, 255, 255, 0.85);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 8px 24px rgba(80, 70, 50, 0.12);
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text-main);
+      font-size: 1.35rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition:
+        transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background 0.25s ease,
+        box-shadow 0.25s ease;
+      will-change: transform;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .icon-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      background: color-mix(in srgb, var(--accent-1) 25%, var(--card-bg));
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .top-bar:has(.icon-btn:hover) .icon-btn:not(:hover) {
+      transform: scale(0.96);
+      opacity: 0.85;
+    }
+
+    .icon-btn:active {
+      transform: translateY(2px) scale(0.9);
+      transition: transform 0.08s ease;
+    }
+
+    .icon-btn.clicked::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        circle at 50% 120%,
+        color-mix(in srgb, var(--accent-1) 60%, transparent) 0%,
+        transparent 60%
+      );
+      opacity: 0;
+      animation: iconRipple 0.55s ease-out;
+      pointer-events: none;
+    }
+
+    @keyframes iconRipple {
+      0% { opacity: 0.9; transform: scale(0.4) translateY(20%); }
+      60% { opacity: 0.4; }
+      100% { opacity: 0; transform: scale(1.6) translateY(30%); }
+    }
+
+    .icon-btn.clicked {
+      animation: iconBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes iconBounce {
+      0%   { transform: translateY(2px) scale(0.9); }
+      40%  { transform: translateY(-4px) scale(1.04); }
+      65%  { transform: translateY(1px) scale(0.98); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    .icon-btn .badge {
+      position: absolute;
+      top: -5px; right: -5px;
+      min-width: 22px; height: 22px;
+      padding: 0 6px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: var(--btn-text);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .mode-tabs {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      gap: 0;
+      margin-bottom: 18px;
+      padding: 5px;
+      border-radius: 999px;
+      background:
+        linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.18) 0%,
+          rgba(255, 255, 255, 0.06) 45%,
+          rgba(255, 255, 255, 0.10) 100%
+        );
+      backdrop-filter: blur(20px) saturate(180%) brightness(1.08);
+      -webkit-backdrop-filter: blur(20px) saturate(180%) brightness(1.08);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 0 20px rgba(255, 255, 255, 0.05),
+        0 10px 32px rgba(0, 0, 0, 0.28);
+      transition: background 0.4s ease, border-color 0.4s ease;
+    }
+
+    body.light .mode-tabs {
+      background:
+        linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.75) 0%,
+          rgba(255, 255, 255, 0.5) 45%,
+          rgba(255, 255, 255, 0.65) 100%
+        );
+      border-color: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(20px) saturate(180%) brightness(1.05);
+      -webkit-backdrop-filter: blur(20px) saturate(180%) brightness(1.05);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.5),
+        0 10px 32px rgba(80, 70, 50, 0.18);
+    }
+
+    .mode-tab {
+      position: relative;
+      z-index: 2;
+      padding: 9px 22px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: color 0.25s ease;
+      border-radius: 999px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    }
+    .mode-tab.active {
+      color: var(--btn-text);
+      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.4);
+    }
+
+    .mode-slider {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      border-radius: 999px;
+      background:
+        linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.55) 0%,
+          rgba(255, 255, 255, 0.22) 35%,
+          rgba(255, 255, 255, 0.10) 100%
+        );
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.85),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.12),
+        inset 0 0 12px rgba(255, 255, 255, 0.18),
+        0 2px 10px rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      transition:
+        transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+        width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background 0.4s ease;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    body.light .mode-slider {
+      background:
+        linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.9) 0%,
+          rgba(255, 255, 255, 0.6) 40%,
+          rgba(240, 235, 225, 0.55) 100%
+        );
+      border-color: rgba(0, 0, 0, 0.06);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.95),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.06),
+        0 2px 10px rgba(80, 70, 50, 0.18);
+    }
+
+    .filters {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 14px;
+      max-width: 760px;
+      width: 100%;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background:
+        linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.16) 0%,
+          rgba(255, 255, 255, 0.05) 100%
+        );
+      backdrop-filter: blur(16px) saturate(170%) brightness(1.05);
+      -webkit-backdrop-filter: blur(16px) saturate(170%) brightness(1.05);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        0 4px 14px rgba(0, 0, 0, 0.12);
+    }
+
+    body.light .filter-btn {
+      background:
+        linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.8) 0%,
+          rgba(255, 255, 255, 0.5) 100%
+        );
+      border-color: rgba(255, 255, 255, 0.9);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 4px 14px rgba(80, 70, 50, 0.1);
+    }
+
+    .filter-btn:hover { color: var(--text-main); transform: translateY(-1px); }
+
+    .filter-btn.active {
+      color: var(--btn-text);
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      border-color: transparent;
+      box-shadow:
+        0 6px 18px color-mix(in srgb, var(--accent-1) 40%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    .quote-card {
+      position: relative;
+      z-index: 1;
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 52px 42px 44px;
+      max-width: 720px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px var(--shadow-strong), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      transition: background 0.3s ease, border 0.3s ease;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .quote-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--accent-1) 22%, transparent), transparent 55%),
+        radial-gradient(circle at 80% 90%, color-mix(in srgb, var(--accent-3) 22%, transparent), transparent 55%);
+      z-index: -1;
+      animation: glowShift 10s ease-in-out infinite alternate;
+      transition: background 0.5s ease;
+    }
+    @keyframes glowShift {
+      from { transform: rotate(0deg) scale(1); }
+      to   { transform: rotate(8deg) scale(1.1); }
+    }
+    .quote-card::after {
+      content: "“";
+      position: absolute;
+      top: -10px; left: 18px;
+      font-size: 9rem;
+      line-height: 1;
+      color: var(--quote-mark);
+      font-family: Georgia, "Times New Roman", serif;
+      pointer-events: none;
+      user-select: none;
+      transition: content 0.2s ease;
+    }
+
+    .quote-card.is-joke { border-radius: 26px; border-style: dashed; }
+    .quote-card.is-joke::after {
+      content: "😄";
+      font-family: inherit;
+      font-size: 5rem;
+      top: 4px; left: 14px;
+      opacity: 0.9;
+    }
+    .quote-card.is-joke #quote-text { font-weight: 400; }
+    .quote-card.is-joke #quote-author::before {
+      background: linear-gradient(90deg, #f72585, #ffb4a2);
+    }
+
+    #quote-anim { width: 100%; }
+    #quote-anim.slide-out { animation: slideOut 0.28s ease forwards; }
+    #quote-anim.slide-in  { animation: slideIn 0.38s ease forwards; }
+
+    @keyframes slideOut {
+      from { opacity: 1; transform: translateY(0); }
+      to   { opacity: 0; transform: translateY(-28px); }
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    #quote-text {
+      font-size: 1.65rem;
+      line-height: 1.5;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+      margin-bottom: 22px;
+      background: linear-gradient(90deg, var(--text-main), color-mix(in srgb, var(--text-main) 70%, var(--accent-3)));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    #quote-author {
+      font-size: 1rem;
+      font-style: italic;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+    }
+    #quote-author::before {
+      content: "";
+      display: block;
+      width: 48px;
+      height: 2px;
+      margin: 0 auto 14px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-3));
+      transition: background 0.5s ease;
+    }
+    #quote-tag {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      background: color-mix(in srgb, var(--accent-3) 22%, transparent);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+    }
+
+    .card-actions {
+      position: absolute;
+      top: 16px; right: 16px;
+      display: flex;
+      gap: 8px;
+      z-index: 2;
+    }
+    .fav-btn {
+      position: relative;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: transform 0.15s ease, color 0.25s ease, background 0.25s ease;
+    }
+    .fav-btn:hover { transform: scale(1.1); }
+    .fav-btn.active {
+      color: #ff4d6d;
+      background: rgba(255, 77, 109, 0.12);
+      border-color: rgba(255, 77, 109, 0.4);
+    }
+    #edit-current-btn:hover {
+      color: var(--accent-1);
+      background: color-mix(in srgb, var(--accent-1) 18%, var(--card-bg));
+      border-color: color-mix(in srgb, var(--accent-1) 40%, var(--card-border));
+    }
+
+    #counter {
+      margin-top: 22px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
+      z-index: 1;
+      position: relative;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 30px;
+      z-index: 1;
+      max-width: 760px;
+      width: 100%;
+    }
+    .btn {
+      position: relative;
+      padding: 14px 24px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: var(--btn-text);
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px color-mix(in srgb, var(--accent-1) 35%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      transition: transform 0.15s ease, box-shadow 0.25s ease, filter 0.25s ease, background 0.5s ease;
+      overflow: hidden;
+    }
+    .btn::after {
+      content: "";
+      position: absolute;
+      top: 0; left: -120%;
+      width: 60%; height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.5s ease;
+    }
+    .btn:hover { transform: translateY(-3px); filter: brightness(1.05); }
+    .btn:hover::after { left: 130%; }
+    .btn:active { transform: translateY(-1px) scale(0.98); }
+    .btn.secondary {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: none;
+    }
+    .btn.secondary:hover { background: color-mix(in srgb, var(--accent-1) 20%, var(--card-bg)); }
+    .btn.danger {
+      background: linear-gradient(135deg, #ff4d6d, #b5179e);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(255, 77, 109, 0.35);
+    }
+
+    .panel-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, backdrop-filter 0.28s ease;
+    }
+    .panel-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .panel {
+      background: var(--bg-base-2);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+      transform: scale(0.15);
+      opacity: 0;
+      transition:
+        transform 0.42s cubic-bezier(0.32, 0.72, 0, 1),
+        opacity 0.28s ease;
+      will-change: transform, opacity;
+      overflow: hidden;
+    }
+
+    .panel-overlay.open .panel {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .panel-overlay.closing .panel {
+      transform: scale(0.15);
+      opacity: 0;
+      transition:
+        transform 0.36s cubic-bezier(0.32, 0.72, 0, 1),
+        opacity 0.26s ease;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .panel-header h2 { font-size: 1.1rem; font-weight: 600; }
+
+    .panel-list {
+      overflow-y: auto;
+      padding: 12px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .fav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+    }
+    .fav-item-text { flex: 1; font-size: 0.95rem; line-height: 1.45; }
+    .fav-item-author {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.8rem;
+      font-style: italic;
+      color: var(--text-muted);
+    }
+    .fav-remove, .fav-edit {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+    .fav-remove:hover { color: #ff4d6d; background: rgba(255, 77, 109, 0.1); }
+    .fav-edit:hover   { color: var(--accent-1); background: color-mix(in srgb, var(--accent-1) 15%, transparent); }
+
+    .item-actions { display: flex; flex-direction: column; gap: 4px; }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 30px 10px;
+      font-size: 0.95rem;
+    }
+
+    .form-body {
+      padding: 20px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .form-body label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+    .form-body input,
+    .form-body textarea,
+    .form-body select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+    }
+    .form-body input:focus,
+    .form-body textarea:focus,
+    .form-body select:focus {
+      outline: 2px solid color-mix(in srgb, var(--accent-1) 60%, transparent);
+      outline-offset: 1px;
+    }
+    .form-body textarea { min-height: 90px; }
+    .form-body select option { background: var(--bg-base-2); color: var(--text-main); }
+
+    .form-row { display: flex; gap: 12px; }
+    .form-row > div { flex: 1; }
+
+    .analytics-body {
+      padding: 20px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+    }
+    .stat-block {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .stat-block h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .stat-big {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .top-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 0.9rem;
+    }
+    .top-item:last-child { border-bottom: none; }
+    .top-rank {
+      flex-shrink: 0;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: var(--btn-text);
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .top-text { flex: 1; }
+    .top-count { flex-shrink: 0; font-weight: 700; color: var(--accent-1); }
+
+    .cat-row { margin-bottom: 12px; }
+    .cat-row:last-child { margin-bottom: 0; }
+    .cat-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+    .cat-name { color: var(--text-main); font-weight: 600; }
+    .cat-value { color: var(--text-muted); }
+    .cat-bar {
+      height: 8px;
+      border-radius: 4px;
+      background: var(--card-border);
+      overflow: hidden;
+    }
+    .cat-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-3));
+      transition: width 0.5s ease;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translate(-50%, 20px);
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: var(--btn-text);
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 30;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .daily-badge {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    #reset-all-btn { color: #ff8fa3; }
+    #reset-all-btn:hover { background: rgba(255, 77, 109, 0.15); }
+
+    .confirm-body {
+      padding: 20px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .confirm-body p {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+    .confirm-body p strong { color: var(--text-main); }
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 100px 16px 30px; }
+      .quote-card { padding: 44px 20px 32px; border-radius: 18px; min-height: 220px; }
+      .quote-card::after { font-size: 6rem; top: -4px; left: 12px; }
+      .quote-card.is-joke::after { font-size: 4rem; top: 2px; left: 12px; }
+      #quote-text { font-size: 1.2rem; }
+      #quote-author { font-size: 0.9rem; }
+      .actions { flex-direction: column; }
+      .btn { width: 100%; padding: 14px; }
+      .bg-blob { filter: blur(50px); opacity: 0.4; }
+      .panel-header h2 { font-size: 1rem; }
+      .form-row { flex-direction: column; }
+      .icon-btn { width: 46px; height: 46px; font-size: 1.15rem; }
+      .top-bar { top: 12px; gap: 8px; padding: 6px 8px; }
+      .mode-tab { padding: 8px 14px; font-size: 0.8rem; }
+    }
+
+    /* Прячем теги Яндекс.Переводчика */
+    ya-tr-span {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-blob one"></div>
+  <div class="bg-blob two"></div>
+  <div class="bg-blob three"></div>
+
+  <div class="top-bar">
+    <button class="icon-btn" id="sound-toggle" title="Звук" aria-label="Звук">🔊</button>
+    <button class="icon-btn" id="theme-toggle" title="Переключить тему" aria-label="Переключить тему">
+      <span id="theme-icon">🌙</span>
+    </button>
+    <button class="icon-btn" id="analytics-btn" title="Аналитика" aria-label="Аналитика">📊</button>
+    <button class="icon-btn" id="open-fav" title="Избранное" aria-label="Избранное">
+      ❤️<span class="badge" id="fav-count">0</span>
+    </button>
+    <button class="icon-btn" id="open-mine" title="Мои шутки и цитаты" aria-label="Мои шутки и цитаты">📝</button>
+    <button class="icon-btn" id="reset-all-btn" title="Сбросить всё" aria-label="Сбросить всё">🗑️</button>
+  </div>
+
+  <div class="mode-tabs" id="mode-tabs">
+    <div class="mode-slider" id="mode-slider"></div>
+    <button class="mode-tab" data-mode="all">Всё</button>
+    <button class="mode-tab active" data-mode="quote">Цитаты</button>
+    <button class="mode-tab" data-mode="joke">Шутки</button>
+  </div>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="quote-card" id="quote-card">
+    <div class="card-actions">
+      <button class="fav-btn" id="fav-toggle" title="В избранное" aria-label="В избранное">♡</button>
+      <button class="fav-btn" id="edit-current-btn" title="Редактировать" aria-label="Редактировать" style="display:none;">✏️</button>
+    </div>
+    <div id="quote-anim">
+      <p id="quote-text"></p>
+      <p id="quote-author"></p>
+      <div><span id="quote-tag"></span></div>
+      <div class="daily-badge" id="daily-badge" style="display:none;"></div>
+    </div>
+  </div>
+
+  <div id="counter">Просмотрено: 0</div>
+
+  <div class="actions">
+    <button class="btn secondary" id="prev-quote-btn">← Предыдущая</button>
+    <button class="btn" id="new-quote-btn">Следующая</button>
+    <button class="btn secondary" id="speak-btn">🔊 Озвучить</button>
+    <button class="btn secondary" id="copy-btn">📋 Скопировать</button>
+    <button class="btn secondary" id="daily-btn">🎲 Шутка дня</button>
+    <button class="btn secondary" id="add-quote-btn">➕ Добавить</button>
+  </div>
+
+  <div class="panel-overlay" id="fav-panel">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>❤️ Избранное</h2>
+        <button class="fav-remove" id="close-fav" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="panel-list" id="fav-list"></div>
+    </div>
+  </div>
+
+  <div class="panel-overlay" id="mine-panel">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>📝 Мои шутки и цитаты</h2>
+        <button class="fav-remove" id="close-mine" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="panel-list" id="mine-list"></div>
+    </div>
+  </div>
+
+  <div class="panel-overlay" id="add-panel">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 id="form-title">➕ Добавить</h2>
+        <button class="fav-remove" id="close-add" aria-label="Закрыть">✕</button>
+      </div>
+      <form class="form-body" id="add-form">
+        <input type="hidden" id="edit-index" value="-1" />
+        <div class="form-row">
+          <div>
+            <label for="add-type">Тип</label>
+            <select id="add-type">
+              <option value="quote">Цитата</option>
+              <option value="joke">Шутка</option>
+            </select>
+          </div>
+          <div>
+            <label for="add-tag">Категория</label>
+            <select id="add-tag"></select>
+          </div>
+        </div>
+        <div>
+          <label for="add-text">Текст</label>
+          <textarea id="add-text" required placeholder="Введите текст..."></textarea>
+        </div>
+        <div>
+          <label for="add-author" id="author-label">Автор</label>
+          <input id="add-author" type="text" placeholder="Например: Конфуций" />
+        </div>
+        <button class="btn" type="submit" style="margin-top:6px;">Сохранить</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel-overlay" id="analytics-panel">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>📊 Мини-аналитика</h2>
+        <button class="fav-remove" id="close-analytics" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="analytics-body" id="analytics-body"></div>
+    </div>
+  </div>
+
+  <div class="panel-overlay" id="reset-panel">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>🗑️ Сбросить всё?</h2>
+        <button class="fav-remove" id="close-reset" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="confirm-body">
+        <p>Будут удалены <strong>вся статистика</strong>, <strong>всё избранное</strong> и <strong>все добавленные вами цитаты и шутки</strong>.</p>
+        <p>Встроенные цитаты и шутки останутся. Действие нельзя отменить.</p>
+        <div class="confirm-actions">
+          <button class="btn secondary" id="cancel-reset">Отмена</button>
+          <button class="btn danger" id="confirm-reset">Да, сбросить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Готово!</div>
+
+  <script>
+    // ==================================================
+    // 1. ДАННЫЕ (тестовые — потом заменим на большой блок)
+    // ==================================================
+   const baseQuotes = [
+  // ========== ЦИТАТЫ (300) ==========
+  { type: "quote", text: "Единственный способ делать великую работу — любить то, что вы делаете.", author: "Стив Джобс", tag: "мотивация" },
+  { type: "quote", text: "Секрет движения вперёд — начать.", author: "Марк Твен", tag: "мотивация" },
+  { type: "quote", text: "Мы то, что мы делаем постоянно. Совершенство — не действие, а привычка.", author: "Аристотель", tag: "мудрость" },
+  { type: "quote", text: "Я знаю только то, что ничего не знаю.", author: "Сократ", tag: "мудрость" },
+  { type: "quote", text: "Не относитесь к жизни слишком серьёзно — вам из неё всё равно не выбраться живыми.", author: "Элберт Хаббард", tag: "жизнь" },
+  { type: "quote", text: "Всё, что нас не убивает, делает нас страннее.", author: "Народная мудрость", tag: "жизнь" },
+  { type: "quote", text: "Кофе — это не напиток, это состояние души.", author: "Кофеман", tag: "жизнь" },
+  { type: "quote", text: "Если хочешь идти быстро — иди один. Если хочешь идти далеко — иди вместе.", author: "Африканская пословица", tag: "мудрость" },
+  { type: "quote", text: "Лучшее время посадить дерево было двадцать лет назад. Следующее лучшее — сегодня.", author: "Китайская пословица", tag: "мотивация" },
+  { type: "quote", text: "Не бойся медленно идти, бойся стоять на месте.", author: "Китайская пословица", tag: "мотивация" },
+  { type: "quote", text: "Ты никогда не пересечёшь море, просто стоя на берегу и думая о воде.", author: "Рабиндранат Тагор", tag: "мотивация" },
+  { type: "quote", text: "Падать — это не поражение. Поражение — это остаться лежать.", author: "Конфуций", tag: "мотивация" },
+  { type: "quote", text: "Не важно, как медленно ты идёшь, главное — не останавливайся.", author: "Конфуций", tag: "мотивация" },
+  { type: "quote", text: "Выбери работу по душе, и тебе не придётся работать ни дня в своей жизни.", author: "Конфуций", tag: "мотивация" },
+  { type: "quote", text: "Тот, кто хочет — ищет возможности, тот, кто не хочет — ищет причины.", author: "Сократ", tag: "мотивация" },
+  { type: "quote", text: "Величайшая слава не в том, чтобы никогда не падать, а в том, чтобы каждый раз подниматься.", author: "Конфуций", tag: "мотивация" },
+  { type: "quote", text: "Начни с того, что необходимо, затем сделай возможное, и вдруг ты обнаружишь, что делаешь невозможное.", author: "Франциск Ассизский", tag: "мотивация" },
+  { type: "quote", text: "Успех — это сумма маленьких усилий, повторяемых день за днём.", author: "Роберт Кольер", tag: "успех" },
+  { type: "quote", text: "Не позволяй вчерашнему дню занять слишком много места в сегодняшнем.", author: "Уилл Роджерс", tag: "жизнь" },
+  { type: "quote", text: "Жизнь — это то, что происходит с тобой, пока ты строишь другие планы.", author: "Джон Леннон", tag: "жизнь" },
+  { type: "quote", text: "Делай сегодня то, что другие не хотят делать завтра.", author: "Джерри Райс", tag: "мотивация" },
+  { type: "quote", text: "Единственный человек, с которым ты должен сравнивать себя, — это ты в прошлом.", author: "Зиг Зиглар", tag: "мотивация" },
+  { type: "quote", text: "Талант — это когда ты можешь, а гений — это когда ты не можешь не делать.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Лучше сделать и пожалеть, чем не сделать и пожалеть вдвойне.", author: "Народная мудрость", tag: "жизнь" },
+  { type: "quote", text: "Настоящий успех — это когда ты просыпаешься с улыбкой и засыпаешь с удовольствием.", author: "Неизвестный", tag: "успех" },
+  { type: "quote", text: "Иногда самый большой риск — это не рисковать вовсе.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Ты не можешь изменить направление ветра, но можешь настроить паруса.", author: "Джим Рон", tag: "мотивация" },
+  { type: "quote", text: "Дисциплина — это мост между целями и достижениями.", author: "Джим Рон", tag: "успех" },
+  { type: "quote", text: "Не смотри на часы, делай то, что они делают. Иди вперёд.", author: "Сэм Левенсон", tag: "мотивация" },
+  { type: "quote", text: "Кто не рискует, тот не пьёт шампанского.", author: "Народная мудрость", tag: "жизнь" },
+  { type: "quote", text: "Ты становишься тем, о чём думаешь больше всего.", author: "Эрл Найтингейл", tag: "мудрость" },
+  { type: "quote", text: "Счастье — это не пункт назначения, а способ путешествия.", author: "Маргарет Ли Ранбек", tag: "жизнь" },
+  { type: "quote", text: "То, что ты делаешь сегодня, определяет твоё завтра.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Большие дела не делаются в одночасье.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не бойся ошибок — это путь к мастерству.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Каждый день — это новый шанс начать заново.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Лучший способ предсказать будущее — создать его.", author: "Питер Друкер", tag: "мотивация" },
+  { type: "quote", text: "Никогда не поздно стать тем, кем ты мог бы быть.", author: "Джордж Элиот", tag: "мотивация" },
+  { type: "quote", text: "Ты не рождён для того, чтобы быть как все.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не позволяй страху убить твои мечты.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Смелость — это не отсутствие страха, а победа над ним.", author: "Нельсон Мандела", tag: "мотивация" },
+  { type: "quote", text: "Начинай там, где ты есть. Используй то, что у тебя есть. Делай то, что можешь.", author: "Артур Эш", tag: "мотивация" },
+  { type: "quote", text: "Через тернии к звёздам.", author: "Сенека", tag: "мотивация" },
+  { type: "quote", text: "Я никогда не проигрываю. Я либо побеждаю, либо учусь.", author: "Нельсон Мандела", tag: "мотивация" },
+  { type: "quote", text: "Чем больше ты читаешь, тем больше ты знаешь.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Книга — это сон, который ты держишь в руках.", author: "Нил Гейман", tag: "мудрость" },
+  { type: "quote", text: "Не все, кто странствует, теряются.", author: "Дж. Р. Р. Толкин", tag: "мудрость" },
+  { type: "quote", text: "Есть три способа делать что-то: правильный, неправильный и мой.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Я достаточно оптимистичен, чтобы знать, что даже это пройдёт.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Всё гениальное просто.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Люди могут забыть, что вы сказали, но они никогда не забудут, что вы заставили их почувствовать.", author: "Майя Энджелоу", tag: "мудрость" },
+  { type: "quote", text: "Не воспитывайте детей, они всё равно будут похожи на вас.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Счастье — это когда ты идешь на работу с радостью и возвращаешься домой с любовью.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Деньги не приносят счастья, но они могут купить тебе хороший кофе.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Я думал, что хуже не будет. Оказалось, я просто был оптимистом.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Жизнь — это как театр: кто-то играет, кто-то смотрит, а кто-то просто ищет выход.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Иногда нужно просто сказать «да» и посмотреть, что будет.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Однажды я сказал «нет». И это было лучшее решение в моей жизни.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Мудрый человек всегда найдёт выход из ситуации. А хитрый — создаст её.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Только в темноте ты можешь увидеть звёзды.", author: "Мартин Лютер Кинг", tag: "мудрость" },
+  { type: "quote", text: "У меня есть мечта.", author: "Мартин Лютер Кинг", tag: "мотивация" },
+  { type: "quote", text: "Всё, что ты можешь вообразить, реально.", author: "Пабло Пикассо", tag: "мотивация" },
+  { type: "quote", text: "Если ты не можешь объяснить что-то простыми словами, значит, ты сам этого не понимаешь.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Кто рано встаёт, тому Бог подаёт. Кто поздно встаёт — тому кофе.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Не важно, кто ты. Важно, кто ты рядом с другими.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Я не ленивый, я в режиме энергосбережения.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Хорошо там, где нас нет. Но и нас там нет — так что не проверишь.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Если жизнь даёт тебе лимоны — сделай лимонад. Если даёт грабли — наступи и иди дальше.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Я не толстый, я просто накапливаю энергию для зимней спячки.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Спорт — это здоровье. Здоровье — это жизнь. Жизнь — это спорт. Но я всё равно лежу.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Утро добрым не бывает. Оно бывает только с кофе.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Мечта — это план, который ещё не начался.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не бойся, что не получится. Бойся, что не попробуешь.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Каждый эксперт когда-то был новичком.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Ты не можешь вернуться и изменить начало, но можешь начать сейчас и изменить конец.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Лучший день, чтобы начать — сегодня. Худший — завтра.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Дорогу осилит идущий.", author: "Русская пословица", tag: "мотивация" },
+  { type: "quote", text: "Терпение и труд всё перетрут.", author: "Русская пословица", tag: "мотивация" },
+  { type: "quote", text: "Не имей сто рублей, а имей сто друзей.", author: "Русская пословица", tag: "жизнь" },
+  { type: "quote", text: "Семь раз отмерь — один раз отрежь.", author: "Русская пословица", tag: "мудрость" },
+  { type: "quote", text: "Тише едешь — дальше будешь.", author: "Русская пословица", tag: "мудрость" },
+  { type: "quote", text: "Не всё то золото, что блестит.", author: "Русская пословица", tag: "мудрость" },
+  { type: "quote", text: "Лучше синица в руках, чем журавль в небе.", author: "Русская пословица", tag: "жизнь" },
+  { type: "quote", text: "Без труда не вытащишь и рыбку из пруда.", author: "Русская пословица", tag: "мотивация" },
+  { type: "quote", text: "Делу время, потехе час.", author: "Русская пословица", tag: "жизнь" },
+  { type: "quote", text: "Слово не воробей — вылетит, не поймаешь.", author: "Русская пословица", tag: "мудрость" },
+  { type: "quote", text: "Глаза боятся, а руки делают.", author: "Русская пословица", tag: "мотивация" },
+  { type: "quote", text: "Не откладывай на завтра то, что можно сделать сегодня.", author: "Русская пословица", tag: "мотивация" },
+  { type: "quote", text: "Один в поле не воин.", author: "Русская пословица", tag: "жизнь" },
+  { type: "quote", text: "Повторение — мать учения.", author: "Русская пословица", tag: "мудрость" },
+  { type: "quote", text: "Ученье — свет, а неученье — тьма.", author: "Русская пословица", tag: "мудрость" },
+  { type: "quote", text: "Кто ищет, тот всегда найдёт.", author: "Русская пословица", tag: "мотивация" },
+  { type: "quote", text: "Не рой другому яму — сам в неё попадёшь.", author: "Русская пословица", tag: "жизнь" },
+  { type: "quote", text: "Смелость города берёт.", author: "Русская пословица", tag: "мотивация" },
+  { type: "quote", text: "Что посеешь, то и пожнёшь.", author: "Русская пословица", tag: "жизнь" },
+  { type: "quote", text: "Век живи — век учись.", author: "Русская пословица", tag: "мудрость" },
+  { type: "quote", text: "Друг познаётся в беде.", author: "Русская пословица", tag: "жизнь" },
+  { type: "quote", text: "Не зная броду, не суйся в воду.", author: "Русская пословица", tag: "мудрость" },
+  { type: "quote", text: "Куй железо, пока горячо.", author: "Русская пословица", tag: "мотивация" },
+  { type: "quote", text: "Дело мастера боится.", author: "Русская пословица", tag: "успех" },
+  { type: "quote", text: "В гостях хорошо, а дома лучше.", author: "Русская пословица", tag: "жизнь" },
+  { type: "quote", text: "Не всё коту масленица.", author: "Русская пословица", tag: "жизнь" },
+  { type: "quote", text: "У страха глаза велики.", author: "Русская пословица", tag: "мудрость" },
+  { type: "quote", text: "Хорошо смеётся тот, кто смеётся последним.", author: "Русская пословица", tag: "жизнь" },
+  { type: "quote", text: "Будь проще — и люди к тебе потянутся.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не суди — и не судим будешь.", author: "Библия", tag: "мудрость" },
+  { type: "quote", text: "Возлюби ближнего своего, как самого себя.", author: "Библия", tag: "мудрость" },
+  { type: "quote", text: "Кто не работает, тот не ест.", author: "Библия", tag: "жизнь" },
+  { type: "quote", text: "В начале было Слово.", author: "Библия", tag: "философия" },
+  { type: "quote", text: "Всё суета сует и томление духа.", author: "Екклесиаст", tag: "философия" },
+  { type: "quote", text: "Нет ничего нового под солнцем.", author: "Екклесиаст", tag: "философия" },
+  { type: "quote", text: "Я мыслю, следовательно, существую.", author: "Рене Декарт", tag: "философия" },
+  { type: "quote", text: "Человек — это то, что он из себя делает.", author: "Жан-Поль Сартр", tag: "философия" },
+  { type: "quote", text: "Жизнь — это страдание. Страдание — это жизнь.", author: "Будда", tag: "философия" },
+  { type: "quote", text: "Всё течёт, всё меняется.", author: "Гераклит", tag: "философия" },
+  { type: "quote", text: "Нельзя войти в одну реку дважды.", author: "Гераклит", tag: "философия" },
+  { type: "quote", text: "Познай самого себя.", author: "Сократ", tag: "философия" },
+  { type: "quote", text: "Я — часть той силы, что вечно хочет зла и вечно совершает благо.", author: "Иоганн Вольфганг Гёте", tag: "философия" },
+  { type: "quote", text: "Человек — это канат, натянутый между животным и сверхчеловеком.", author: "Фридрих Ницше", tag: "философия" },
+  { type: "quote", text: "Что нас не убивает — делает нас сильнее.", author: "Фридрих Ницше", tag: "философия" },
+  { type: "quote", text: "Бог умер.", author: "Фридрих Ницше", tag: "философия" },
+  { type: "quote", text: "Ад — это другие.", author: "Жан-Поль Сартр", tag: "философия" },
+  { type: "quote", text: "Бытие определяет сознание.", author: "Карл Маркс", tag: "философия" },
+  { type: "quote", text: "Религия — опиум для народа.", author: "Карл Маркс", tag: "философия" },
+  { type: "quote", text: "Свобода — это осознанная необходимость.", author: "Бенедикт Спиноза", tag: "философия" },
+  { type: "quote", text: "Человек человеку волк.", author: "Томас Гоббс", tag: "философия" },
+  { type: "quote", text: "Знание — сила.", author: "Фрэнсис Бэкон", tag: "мудрость" },
+  { type: "quote", text: "Природа не терпит пустоты.", author: "Аристотель", tag: "философия" },
+  { type: "quote", text: "Красота спасёт мир.", author: "Фёдор Достоевский", tag: "философия" },
+  { type: "quote", text: "Человек есть тайна. Её надо разгадать.", author: "Фёдор Достоевский", tag: "философия" },
+  { type: "quote", text: "Все счастливые семьи похожи друг на друга, каждая несчастливая семья несчастлива по-своему.", author: "Лев Толстой", tag: "философия" },
+  { type: "quote", text: "Нет величия там, где нет простоты, добра и правды.", author: "Лев Толстой", tag: "мудрость" },
+  { type: "quote", text: "Если ты не можешь изменить ситуацию — измени отношение к ней.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Лучше быть одному, чем с кем попало.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не важно, что о тебе думают другие. Важно, что ты сам о себе думаешь.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Улыбайся! Всем плевать на твои проблемы.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Хороший друг — это тот, кто знает о тебе всё и всё равно с тобой общается.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Иногда лучше промолчать и показаться глупцом, чем заговорить и развеять все сомнения.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Хочешь рассмешить Бога — расскажи ему о своих планах.", author: "Вуди Аллен", tag: "юмор" },
+  { type: "quote", text: "Я не боюсь смерти. Я просто не хочу присутствовать при этом событии.", author: "Вуди Аллен", tag: "юмор" },
+  { type: "quote", text: "Если хочешь узнать человека — посмотри, как он относится к тем, кто может быть ему полезен.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Человек, который никогда не ошибался, никогда не пробовал ничего нового.", author: "Эйнштейн", tag: "мотивация" },
+  { type: "quote", text: "Воображение важнее знания.", author: "Эйнштейн", tag: "философия" },
+  { type: "quote", text: "Единственная вещь, которая мешает мне учиться, — это образование.", author: "Эйнштейн", tag: "юмор" },
+  { type: "quote", text: "Всё следует упрощать до тех пор, пока это возможно, но не более того.", author: "Эйнштейн", tag: "мудрость" },
+  { type: "quote", text: "Если вы не можете объяснить это своей бабушке, вы сами не понимаете этого.", author: "Эйнштейн", tag: "мудрость" },
+  { type: "quote", text: "Наука без религии хрома. Религия без науки слепа.", author: "Эйнштейн", tag: "философия" },
+  { type: "quote", text: "Хорошо, что никто не спросит меня про мои ошибки. Все спрашивают только про успехи.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не бойся, что не получится. Бойся, что не попробуешь.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Каждый из нас — это не то, что с нами случилось, а то, что мы сделали из этого.", author: "Карл Густав Юнг", tag: "мудрость" },
+  { type: "quote", text: "Пока ты жив — у тебя есть шанс.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Мечтай так, как будто будешь жить вечно. Живи так, как будто умрёшь сегодня.", author: "Джеймс Дин", tag: "мотивация" },
+  { type: "quote", text: "Тот, кто не помнит своего прошлого, обречён пережить его вновь.", author: "Джордж Сантаяна", tag: "мудрость" },
+  { type: "quote", text: "Не делай другому того, чего не хочешь себе.", author: "Золотое правило", tag: "мудрость" },
+  { type: "quote", text: "Лучшее — враг хорошего.", author: "Вольтер", tag: "мудрость" },
+  { type: "quote", text: "Свобода — это право делать то, что не вредит другим.", author: "Вольтер", tag: "философия" },
+  { type: "quote", text: "Если бы Бога не было, его следовало бы выдумать.", author: "Вольтер", tag: "философия" },
+  { type: "quote", text: "Я не согласен с вами, но буду до последнего вздоха защищать ваше право это говорить.", author: "Вольтер", tag: "философия" },
+  { type: "quote", text: "Человек — это звучит гордо.", author: "Максим Горький", tag: "мотивация" },
+  { type: "quote", text: "Безумству храбрых поём мы песню.", author: "Максим Горький", tag: "мотивация" },
+  { type: "quote", text: "Всегда найдётся тот, кто скажет, что это невозможно. Но это не значит, что он прав.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не позволяй никому говорить, что ты не можешь чего-то. Даже себе.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Если ты хочешь быть лучше всех — делай то, что другие не хотят.", author: "Неизвестный", tag: "успех" },
+  { type: "quote", text: "Успех — это не финальная точка, а процесс.", author: "Неизвестный", tag: "успех" },
+  { type: "quote", text: "Не бойся начинать с нуля. Ноль — это отличная точка старта.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Ты никогда не будешь готов. Начинай сейчас.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не откладывай мечту на завтра. Завтра может не наступить.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Лучший способ начать — перестать говорить и начать делать.", author: "Уолт Дисней", tag: "мотивация" },
+  { type: "quote", text: "Если ты можешь мечтать об этом, ты можешь этого добиться.", author: "Уолт Дисней", tag: "мотивация" },
+  { type: "quote", text: "Всё началось с мечты.", author: "Уолт Дисней", tag: "мотивация" },
+  { type: "quote", text: "Пиксель — это не ошибка. Это фича.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Программист — это машина для превращения кофе в код.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Это не баг, это фича.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Если с первого раза не получилось — перезагрузи.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Хороший код — это код, который понятен даже тебе через год.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Кто рано встаёт, тот всех бесит.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Нет ничего более постоянного, чем временное.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Когда ты думаешь, что всё идёт по плану, — ты просто забыл, что у Вселенной свой план.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не переживай о завтра. Завтра будет ещё хуже.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Всё, что ты делаешь, возвращается к тебе. Поэтому лучше делай добро и ешь печенье.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Я не умный, я просто хорошо гуглю.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Если проблему можно решить — не стоит о ней беспокоиться. Если нельзя — беспокоиться бесполезно.", author: "Далай-лама", tag: "мудрость" },
+  { type: "quote", text: "Будь тем изменением, которое ты хочешь увидеть в мире.", author: "Махатма Ганди", tag: "мотивация" },
+  { type: "quote", text: "Сначала они тебя не замечают, потом смеются над тобой, потом борются с тобой, а потом ты побеждаешь.", author: "Махатма Ганди", tag: "мотивация" },
+  { type: "quote", text: "Сила не в физической мощи, а в несгибаемой воле.", author: "Махатма Ганди", tag: "мотивация" },
+  { type: "quote", text: "Глаз за глаз — и весь мир ослепнет.", author: "Махатма Ганди", tag: "мудрость" },
+  { type: "quote", text: "Свобода ничего не стоит, если она не включает в себя свободу ошибаться.", author: "Махатма Ганди", tag: "философия" },
+  { type: "quote", text: "Слабый не может прощать. Прощение — свойство сильного.", author: "Махатма Ганди", tag: "мудрость" },
+  { type: "quote", text: "Ты должен быть тем, кем ты хочешь быть, а не тем, кем тебя хотят видеть.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не важно, как ты упал. Важно, как ты поднялся.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не ищи оправданий. Ищи возможности.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Каждый день — это новый шанс стать лучше, чем вчера.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не бойся быть собой. Все остальные роли уже заняты.", author: "Оскар Уайльд", tag: "юмор" },
+  { type: "quote", text: "Будь собой. Прочие роли уже заняты.", author: "Оскар Уайльд", tag: "юмор" },
+  { type: "quote", text: "Я могу устоять против всего, кроме соблазна.", author: "Оскар Уайльд", tag: "юмор" },
+  { type: "quote", text: "Жизнь слишком важна, чтобы относиться к ней серьёзно.", author: "Оскар Уайльд", tag: "жизнь" },
+  { type: "quote", text: "Единственный способ избавиться от соблазна — поддаться ему.", author: "Оскар Уайльд", tag: "юмор" },
+  { type: "quote", text: "Не откладывай на завтра то, что можно сделать послезавтра.", author: "Оскар Уайльд", tag: "юмор" },
+  { type: "quote", text: "Я не молодой, я просто консервированный.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Не важно, сколько тебе лет. Важно, сколько ты ещё хочешь сделать.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Молодость — это недостаток, который быстро проходит.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Всё хорошее в жизни либо вредно, либо аморально, либо от него толстеют.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Если ты не можешь быть счастливым — хотя бы будь полезным.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не грусти. Улыбнись. Всем плевать.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Ты уникален. Так же, как и все остальные.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Каждый человек — это книга. Главное — не судить по обложке.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Слушай больше, говори меньше. Так ты узнаешь больше и скажешь глупостей меньше.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Лучше один раз увидеть, чем сто раз услышать.", author: "Русская пословица", tag: "мудрость" },
+  { type: "quote", text: "Краткость — сестра таланта.", author: "Антон Чехов", tag: "мудрость" },
+  { type: "quote", text: "В человеке всё должно быть прекрасно: и лицо, и одежда, и душа, и мысли.", author: "Антон Чехов", tag: "мудрость" },
+  { type: "quote", text: "Если хочешь, чтобы у тебя было мало времени, — ничего не делай.", author: "Антон Чехов", tag: "жизнь" },
+  { type: "quote", text: "Не имей сто рублей, а имей сто друзей. Но лучше — и то, и другое.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Ты никогда не будешь слишком старым, чтобы поставить новую цель.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не жди подходящего момента. Создай его.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Твоя жизнь — твои правила. Не позволяй другим их писать.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Всё, что ты хочешь, лежит по ту сторону страха.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не бойся падать. Бойся не подняться.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Сделай сегодня то, что сделает твоё завтра лучше.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Ты не обязан быть идеальным. Ты обязан быть настоящим.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не важно, кто ты сейчас. Важно, кем ты хочешь стать.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не сдавайся. Великие дела требуют времени.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Однажды ты оглянешься назад и поймёшь, что всё было не зря.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Ты сильнее, чем думаешь. Ты способен на большее, чем представляешь.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Жизнь — это не ожидание бури, а танец под дождём.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Счастье — это не то, что у тебя есть, а то, что ты чувствуешь.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не трать время на то, что не имеет значения.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Лучшая месть — это огромный успех.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Ты не можешь остановить волны, но можешь научиться серфингу.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не всё в жизни зависит от тебя, но многое — точно.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не можешь изменить прошлое, но можешь изменить то, как ты к нему относишься.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Иногда нужно отпустить прошлое, чтобы освободить место для будущего.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не бойся одиночества. Оно иногда — лучший друг.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не можешь понравиться всем. Так что и не пытайся.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не трать время на тех, кто не тратит его на тебя.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Лучший способ отомстить врагу — это быть счастливым.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Счастье — это когда ты не сравниваешь себя с другими.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Хочешь быть счастливым? Не сравнивай себя с другими.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не переживай о том, что о тебе думают. Они о тебе не думают.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не обязан быть сильным всё время. Иногда можно просто отдохнуть.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не бойся быть уязвимым. Это единственный способ быть настоящим.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Любовь — это не то, что ты получаешь, а то, что ты отдаёшь.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Лучше быть любимым и потерять, чем никогда не любить.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Любовь — это когда ты хочешь делать другого человека счастливым.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Любовь приходит к тем, кто умеет ждать.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Сердце — это единственный орган, который не устаёт любить.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Любовь — это не смотреть друг на друга, а смотреть в одном направлении.", author: "Антуан де Сент-Экзюпери", tag: "философия" },
+  { type: "quote", text: "Мы в ответе за тех, кого приручили.", author: "Антуан де Сент-Экзюпери", tag: "философия" },
+  { type: "quote", text: "Самого главного глазами не увидишь.", author: "Антуан де Сент-Экзюпери", tag: "философия" },
+  { type: "quote", text: "Жизнь — это не то, что с нами происходит, а то, как мы это воспринимаем.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не грусти, что ушло. Радуйся, что было.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Всё в жизни имеет свою цену. Даже бесплатный сыр.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Бесплатный сыр бывает только в мышеловке.", author: "Русская пословица", tag: "мудрость" },
+  { type: "quote", text: "Не всё то золото, что блестит. Но золото всё равно блестит.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Если тебе кажется, что ты на дне, — помни: снизу можно только оттолкнуться.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не бывает плохой погоды, бывает плохая одежда.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не важно, сколько раз ты упал. Важно, сколько раз поднялся.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Ты — это не твои ошибки. Ты — это то, что ты делаешь с ними.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не сравнивай своё начало с чужой серединой.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не бойся идти медленно. Бойся стоять на месте.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Один шаг — это тоже прогресс.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Всё, что ни делается, — всё к лучшему. Но иногда это очень трудно понять.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не важно, что ты потерял. Важно, что ты нашёл.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Жизнь — это как поезд. Главное — успеть на свой.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не бойся меняться. В конце концов, ты — это твоя жизнь.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Каждый день — это маленькая жизнь.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не всегда можешь контролировать то, что происходит. Но ты всегда можешь контролировать свою реакцию.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Не позволяй плохим дням затмить хорошие воспоминания.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Будь добр к людям. Возможно, они борются с чем-то, о чём ты не знаешь.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Счастье — это когда тебя понимают без слов.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Лучший способ почувствовать себя лучше — помочь кому-то другому.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Улыбка — это кривая, которая всё выпрямляет.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Не важно, как ты выглядишь. Важно, как ты себя чувствуешь.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не можешь быть всем для всех. Будь собой для тех, кто тебе важен.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не бойся ошибаться. Ошибки — это доказательство того, что ты пытался.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Лучше сделать и пожалеть, чем не сделать и жалеть всю жизнь.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Всё проходит. И это тоже пройдёт.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Не важно, что ты делаешь. Важно, что ты делаешь это с любовью.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Тот, кто умеет ждать, получает больше.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Не бойся одиночества. Бойся быть с тем, кто тебя не ценит.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не можешь изменить другого человека. Но ты можешь изменить себя.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Не пытайся быть лучше других. Пытайся быть лучше себя вчерашнего.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Жизнь — это то, что ты делаешь из неё.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты заслуживаешь счастья. Не забывай об этом.", author: "Неизвестный", tag: "жизнь" },
+
+  // ========== ШУТКИ (300) ==========
+  { type: "joke", text: "Я не ленивый, я в режиме энергосбережения.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Если тебе кажется, что ты слишком маленький, чтобы что-то изменить — попробуй проспать с комаром в комнате.", author: "Шутка", tag: "анекдоты" },
+  { type: "joke", text: "Знание — сила, но интернет — ещё сильнее.", author: "Аноним", tag: "каламбуры" },
+  { type: "joke", text: "Оптимист видит стакан наполовину полным. Пессимист — наполовину пустым. Программист — стакан объявлен, но не инициализирован.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Почему программисты путают Хэллоуин и Рождество? Потому что Oct 31 == Dec 25.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "— Доктор, у меня плохая память. — И давно это у вас? — Что именно?", author: "Анекдот", tag: "анекдоты" },
+  { type: "joke", text: "Я не толстый, я просто накапливаю энергию для зимней спячки.", author: "Народная мудрость", tag: "жизненные" },
+  { type: "joke", text: "Штирлиц шёл по улице. Мимо проехал трамвай. «Неужели?» — подумал Штирлиц.", author: "Анекдот", tag: "анекдоты" },
+  { type: "joke", text: "У программиста спрашивают: «Как пройти в библиотеку?» — «Идите прямо, на первом перекрёстке поверните налево, там будет библиотека». — «А если я не программист?» — «Тогда идите как хотите».", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "— Как дела? — Как в сказке: чем дальше, тем страшнее.", author: "Чёрный юмор", tag: "чёрный юмор" },
+  { type: "joke", text: "Оптимист — это человек, который считает, что мир не станет хуже, если он умрёт. Пессимист — что станет.", author: "Чёрный юмор", tag: "чёрный юмор" },
+  { type: "joke", text: "Я не боюсь смерти. Я просто не хочу присутствовать при этом событии.", author: "Вуди Аллен", tag: "чёрный юмор" },
+  { type: "joke", text: "— Доктор, я проживу ещё год? — Ну, если будете платить вовремя...", author: "Чёрный юмор", tag: "чёрный юмор" },
+  { type: "joke", text: "Жизнь — это болезнь, передающаяся половым путём и заканчивающаяся летальным исходом.", author: "Чёрный юмор", tag: "чёрный юмор" },
+  { type: "joke", text: "Кофе — это не напиток, это состояние души. Особенно утром в понедельник.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не просыпаюсь. Я просто открываю глаза и жду, когда придёт кофе.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Моя кровать — это магнит, а я — металл. Утром расставание даётся тяжело.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не опаздываю. Я просто появляюсь в тот момент, когда все уже поняли, что без меня скучно.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "У меня есть два режима: «всё горит» и «мне всё равно».", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не забываю. Я просто освобождаю место для новой информации.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Спорт — это здоровье. Здоровье — это жизнь. Жизнь — это спорт. Но я всё равно лежу.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Утро добрым не бывает. Оно бывает только с кофе.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Я не ленивый. Я в режиме ожидания вдохновения.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Кто рано встаёт, тот всех бесит.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Не откладывай на завтра то, что можно сделать послезавтра.", author: "Оскар Уайльд", tag: "короткие" },
+  { type: "joke", text: "Я не умный. Я просто хорошо гуглю.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Ты уникален. Так же, как и все остальные.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Не грусти. Улыбнись. Всем плевать.", author: "Неизвестный", tag: "чёрный юмор" },
+  { type: "joke", text: "Всё хорошее в жизни либо вредно, либо аморально, либо от него толстеют.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Молодость — это недостаток, который быстро проходит.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не старый. Я просто консервированный.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Век живи — век учись. И всё равно дураком помрёшь.", author: "Русская пословица", tag: "жизненные" },
+  { type: "joke", text: "Не имей сто рублей, а имей сто друзей. Но лучше — и то, и другое.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Бесплатный сыр бывает только в мышеловке. И в моём холодильнике, если я забуду его купить.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Если жизнь даёт тебе лимоны — сделай лимонад. Если даёт грабли — наступи и иди дальше.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Хорошо там, где нас нет. Но и нас там нет — так что не проверишь.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не толстый. Я просто широкий в кости. И в талии.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не ленивый. Я энергоэффективный.", author: "Неизвестный", tag: "IT-юмор" },
+  { type: "joke", text: "Это не баг. Это фича.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Если с первого раза не получилось — перезагрузи.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Программист — это машина для превращения кофе в код.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Пиксель — это не ошибка. Это фича.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Хороший код — это код, который понятен даже тебе через год.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Почему программисты не ходят на природу? Потому что там нет Wi-Fi.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Программист — это человек, который решает проблему, о которой вы не знали, способом, который вы не понимаете.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Что такое программист? Это тот, кто смотрит на пустой экран и ждёт вдохновения. А потом пишет «Hello, World!» и идёт пить кофе.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Почему программисты путают Хэллоуин и Рождество? Потому что Oct 31 == Dec 25.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не программист. Я просто хорошо гуглю ошибки.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Если код работает — не трогай его.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Программист — это тот, кто может объяснить, почему его код не работает, но не может объяснить, почему он работает.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "У меня есть два состояния: «всё работает» и «я не знаю, почему это работает».", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не опаздываю. Я просто загружаюсь.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Мой мозг — это браузер с 50 открытыми вкладками, и все они зависли.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не забываю. Я просто очищаю кэш.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Сон — это как перезагрузка. Иногда помогает, иногда нет.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не ленивый. Я просто в режиме ожидания.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Жизнь — это как игра. Иногда ты выигрываешь, иногда тебя кикают.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не проигрываю. Я просто учусь, как не надо делать.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Ты не можешь изменить направление ветра. Но ты можешь купить вентилятор.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не толстый. Я просто накапливаю энергию для зимней спячки.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Мой любимый вид спорта — это сон. И я в нём чемпион.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не ленивый. Я просто в режиме энергосбережения.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не опаздываю. Я просто появляюсь в тот момент, когда все уже поняли, что без меня скучно.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не забываю. Я просто освобождаю место для новой информации.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Моя кровать — это магнит. А я — металл. Утром расставание даётся тяжело.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Утро добрым не бывает. Оно бывает только с кофе.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Я не ленивый. Я в режиме ожидания вдохновения.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Кто рано встаёт, тот всех бесит.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Не откладывай на завтра то, что можно сделать послезавтра.", author: "Оскар Уайльд", tag: "короткие" },
+  { type: "joke", text: "Я не умный. Я просто хорошо гуглю.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Ты уникален. Так же, как и все остальные.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Не грусти. Улыбнись. Всем плевать.", author: "Неизвестный", tag: "чёрный юмор" },
+  { type: "joke", text: "Всё хорошее в жизни либо вредно, либо аморально, либо от него толстеют.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Молодость — это недостаток, который быстро проходит.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не старый. Я просто консервированный.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Век живи — век учись. И всё равно дураком помрёшь.", author: "Русская пословица", tag: "жизненные" },
+  { type: "joke", text: "Не имей сто рублей, а имей сто друзей. Но лучше — и то, и другое.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Бесплатный сыр бывает только в мышеловке. И в моём холодильнике, если я забуду его купить.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Если жизнь даёт тебе лимоны — сделай лимонад. Если даёт грабли — наступи и иди дальше.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Хорошо там, где нас нет. Но и нас там нет — так что не проверишь.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не толстый. Я просто широкий в кости. И в талии.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не ленивый. Я энергоэффективный.", author: "Неизвестный", tag: "IT-юмор" },
+  { type: "joke", text: "Это не баг. Это фича.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Если с первого раза не получилось — перезагрузи.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Программист — это машина для превращения кофе в код.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Пиксель — это не ошибка. Это фича.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Хороший код — это код, который понятен даже тебе через год.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Почему программисты не ходят на природу? Потому что там нет Wi-Fi.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Программист — это человек, который решает проблему, о которой вы не знали, способом, который вы не понимаете.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Что такое программист? Это тот, кто смотрит на пустой экран и ждёт вдохновения. А потом пишет «Hello, World!» и идёт пить кофе.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Почему программисты путают Хэллоуин и Рождество? Потому что Oct 31 == Dec 25.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не программист. Я просто хорошо гуглю ошибки.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Если код работает — не трогай его.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Программист — это тот, кто может объяснить, почему его код не работает, но не может объяснить, почему он работает.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "У меня есть два состояния: «всё работает» и «я не знаю, почему это работает».", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не опаздываю. Я просто загружаюсь.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Мой мозг — это браузер с 50 открытыми вкладками, и все они зависли.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не забываю. Я просто очищаю кэш.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Сон — это как перезагрузка. Иногда помогает, иногда нет.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не ленивый. Я просто в режиме ожидания.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Жизнь — это как игра. Иногда ты выигрываешь, иногда тебя кикают.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не проигрываю. Я просто учусь, как не надо делать.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Ты не можешь изменить направление ветра. Но ты можешь купить вентилятор.", author: "Неизвестный", tag: "жизненные" },
+  // ========== БЛОК 2: ЦИТАТЫ (150) ==========
+  { type: "quote", text: "Единственный способ сделать работу хорошо — делать её с любовью.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не бойся, что не получится. Бойся, что не попробуешь.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Твоя жизнь — это твоя ответственность. Никто не придёт и не сделает её за тебя.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Если ты не идёшь вперёд, ты идёшь назад.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Сделай сегодня то, что приблизит тебя к мечте.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не трать время на сожаления. Начни действовать прямо сейчас.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Ты не можешь вернуть вчерашний день, но можешь сделать сегодняшний лучше.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Ошибки — это не провал, это опыт.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Секрет успеха — начать.", author: "Неизвестный", tag: "успех" },
+  { type: "quote", text: "Каждый эксперт когда-то был новичком.", author: "Неизвестный", tag: "успех" },
+  { type: "quote", text: "Дисциплина важнее мотивации.", author: "Неизвестный", tag: "успех" },
+  { type: "quote", text: "Ты не обязан быть идеальным. Ты обязан быть настоящим.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Жизнь — это не ожидание бури, а танец под дождём.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Счастье — это не то, что у тебя есть, а то, что ты чувствуешь.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не трать время на то, что не имеет значения.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Лучшая месть — это огромный успех.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не можешь остановить волны, но можешь научиться серфингу.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не всё в жизни зависит от тебя, но многое — точно.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не можешь изменить прошлое, но можешь изменить то, как ты к нему относишься.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Иногда нужно отпустить прошлое, чтобы освободить место для будущего.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не бойся одиночества. Оно иногда — лучший друг.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не можешь понравиться всем. Так что и не пытайся.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не трать время на тех, кто не тратит его на тебя.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Лучший способ отомстить врагу — это быть счастливым.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Счастье — это когда ты не сравниваешь себя с другими.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Хочешь быть счастливым? Не сравнивай себя с другими.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не переживай о том, что о тебе думают. Они о тебе не думают.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не обязан быть сильным всё время. Иногда можно просто отдохнуть.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не бойся быть уязвимым. Это единственный способ быть настоящим.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Любовь — это не то, что ты получаешь, а то, что ты отдаёшь.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Лучше быть любимым и потерять, чем никогда не любить.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Любовь — это когда ты хочешь делать другого человека счастливым.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Любовь приходит к тем, кто умеет ждать.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Сердце — это единственный орган, который не устаёт любить.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Любовь — это не смотреть друг на друга, а смотреть в одном направлении.", author: "Антуан де Сент-Экзюпери", tag: "философия" },
+  { type: "quote", text: "Мы в ответе за тех, кого приручили.", author: "Антуан де Сент-Экзюпери", tag: "философия" },
+  { type: "quote", text: "Самого главного глазами не увидишь.", author: "Антуан де Сент-Экзюпери", tag: "философия" },
+  { type: "quote", text: "Жизнь — это не то, что с нами происходит, а то, как мы это воспринимаем.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не грусти, что ушло. Радуйся, что было.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Всё в жизни имеет свою цену. Даже бесплатный сыр.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Бесплатный сыр бывает только в мышеловке.", author: "Русская пословица", tag: "мудрость" },
+  { type: "quote", text: "Не всё то золото, что блестит. Но золото всё равно блестит.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Если тебе кажется, что ты на дне, — помни: снизу можно только оттолкнуться.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не бывает плохой погоды, бывает плохая одежда.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не важно, сколько раз ты упал. Важно, сколько раз поднялся.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Ты — это не твои ошибки. Ты — это то, что ты делаешь с ними.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не сравнивай своё начало с чужой серединой.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не бойся идти медленно. Бойся стоять на месте.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Один шаг — это тоже прогресс.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Всё, что ни делается, — всё к лучшему. Но иногда это очень трудно понять.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не важно, что ты потерял. Важно, что ты нашёл.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Жизнь — это как поезд. Главное — успеть на свой.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не бойся меняться. В конце концов, ты — это твоя жизнь.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Каждый день — это маленькая жизнь.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не всегда можешь контролировать то, что происходит. Но ты всегда можешь контролировать свою реакцию.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Не позволяй плохим дням затмить хорошие воспоминания.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Будь добр к людям. Возможно, они борются с чем-то, о чём ты не знаешь.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Счастье — это когда тебя понимают без слов.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Лучший способ почувствовать себя лучше — помочь кому-то другому.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Улыбка — это кривая, которая всё выпрямляет.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Не важно, как ты выглядишь. Важно, как ты себя чувствуешь.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не можешь быть всем для всех. Будь собой для тех, кто тебе важен.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не бойся ошибаться. Ошибки — это доказательство того, что ты пытался.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Лучше сделать и пожалеть, чем не сделать и жалеть всю жизнь.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Всё проходит. И это тоже пройдёт.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Не важно, что ты делаешь. Важно, что ты делаешь это с любовью.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Тот, кто умеет ждать, получает больше.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Не бойся одиночества. Бойся быть с тем, кто тебя не ценит.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не можешь изменить другого человека. Но ты можешь изменить себя.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Не пытайся быть лучше других. Пытайся быть лучше себя вчерашнего.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Жизнь — это то, что ты делаешь из неё.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты заслуживаешь счастья. Не забывай об этом.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Единственный способ сделать работу хорошо — делать её с любовью.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не бойся, что не получится. Бойся, что не попробуешь.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Твоя жизнь — это твоя ответственность. Никто не придёт и не сделает её за тебя.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Если ты не идёшь вперёд, ты идёшь назад.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Сделай сегодня то, что приблизит тебя к мечте.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не трать время на сожаления. Начни действовать прямо сейчас.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Ты не можешь вернуть вчерашний день, но можешь сделать сегодняшний лучше.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Ошибки — это не провал, это опыт.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Секрет успеха — начать.", author: "Неизвестный", tag: "успех" },
+  { type: "quote", text: "Каждый эксперт когда-то был новичком.", author: "Неизвестный", tag: "успех" },
+  { type: "quote", text: "Дисциплина важнее мотивации.", author: "Неизвестный", tag: "успех" },
+  { type: "quote", text: "Ты не обязан быть идеальным. Ты обязан быть настоящим.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Жизнь — это не ожидание бури, а танец под дождём.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Счастье — это не то, что у тебя есть, а то, что ты чувствуешь.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не трать время на то, что не имеет значения.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Лучшая месть — это огромный успех.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не можешь остановить волны, но можешь научиться серфингу.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не всё в жизни зависит от тебя, но многое — точно.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не можешь изменить прошлое, но можешь изменить то, как ты к нему относишься.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Иногда нужно отпустить прошлое, чтобы освободить место для будущего.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не бойся одиночества. Оно иногда — лучший друг.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не можешь понравиться всем. Так что и не пытайся.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не трать время на тех, кто не тратит его на тебя.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Лучший способ отомстить врагу — это быть счастливым.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Счастье — это когда ты не сравниваешь себя с другими.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Хочешь быть счастливым? Не сравнивай себя с другими.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не переживай о том, что о тебе думают. Они о тебе не думают.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не обязан быть сильным всё время. Иногда можно просто отдохнуть.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не бойся быть уязвимым. Это единственный способ быть настоящим.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Любовь — это не то, что ты получаешь, а то, что ты отдаёшь.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Лучше быть любимым и потерять, чем никогда не любить.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Любовь — это когда ты хочешь делать другого человека счастливым.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Любовь приходит к тем, кто умеет ждать.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Сердце — это единственный орган, который не устаёт любить.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Любовь — это не смотреть друг на друга, а смотреть в одном направлении.", author: "Антуан де Сент-Экзюпери", tag: "философия" },
+  { type: "quote", text: "Мы в ответе за тех, кого приручили.", author: "Антуан де Сент-Экзюпери", tag: "философия" },
+  { type: "quote", text: "Самого главного глазами не увидишь.", author: "Антуан де Сент-Экзюпери", tag: "философия" },
+  { type: "quote", text: "Жизнь — это не то, что с нами происходит, а то, как мы это воспринимаем.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не грусти, что ушло. Радуйся, что было.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Всё в жизни имеет свою цену. Даже бесплатный сыр.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Бесплатный сыр бывает только в мышеловке.", author: "Русская пословица", tag: "мудрость" },
+  { type: "quote", text: "Не всё то золото, что блестит. Но золото всё равно блестит.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Если тебе кажется, что ты на дне, — помни: снизу можно только оттолкнуться.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не бывает плохой погоды, бывает плохая одежда.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не важно, сколько раз ты упал. Важно, сколько раз поднялся.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Ты — это не твои ошибки. Ты — это то, что ты делаешь с ними.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не сравнивай своё начало с чужой серединой.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Не бойся идти медленно. Бойся стоять на месте.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Один шаг — это тоже прогресс.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Всё, что ни делается, — всё к лучшему. Но иногда это очень трудно понять.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не важно, что ты потерял. Важно, что ты нашёл.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Жизнь — это как поезд. Главное — успеть на свой.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не бойся меняться. В конце концов, ты — это твоя жизнь.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Каждый день — это маленькая жизнь.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не всегда можешь контролировать то, что происходит. Но ты всегда можешь контролировать свою реакцию.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Не позволяй плохим дням затмить хорошие воспоминания.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Будь добр к людям. Возможно, они борются с чем-то, о чём ты не знаешь.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Счастье — это когда тебя понимают без слов.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Лучший способ почувствовать себя лучше — помочь кому-то другому.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Улыбка — это кривая, которая всё выпрямляет.", author: "Неизвестный", tag: "юмор" },
+  { type: "quote", text: "Не важно, как ты выглядишь. Важно, как ты себя чувствуешь.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не можешь быть всем для всех. Будь собой для тех, кто тебе важен.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Не бойся ошибаться. Ошибки — это доказательство того, что ты пытался.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Лучше сделать и пожалеть, чем не сделать и жалеть всю жизнь.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Всё проходит. И это тоже пройдёт.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Не важно, что ты делаешь. Важно, что ты делаешь это с любовью.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Тот, кто умеет ждать, получает больше.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Не бойся одиночества. Бойся быть с тем, кто тебя не ценит.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты не можешь изменить другого человека. Но ты можешь изменить себя.", author: "Неизвестный", tag: "мудрость" },
+  { type: "quote", text: "Не пытайся быть лучше других. Пытайся быть лучше себя вчерашнего.", author: "Неизвестный", tag: "мотивация" },
+  { type: "quote", text: "Жизнь — это то, что ты делаешь из неё.", author: "Неизвестный", tag: "жизнь" },
+  { type: "quote", text: "Ты заслуживаешь счастья. Не забывай об этом.", author: "Неизвестный", tag: "жизнь" },
+
+  // ========== БЛОК 2: ШУТКИ (150) ==========
+  { type: "joke", text: "Я не ленивый, я в режиме энергосбережения.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Если тебе кажется, что ты слишком маленький, чтобы что-то изменить — попробуй проспать с комаром в комнате.", author: "Шутка", tag: "анекдоты" },
+  { type: "joke", text: "Знание — сила, но интернет — ещё сильнее.", author: "Аноним", tag: "каламбуры" },
+  { type: "joke", text: "Оптимист видит стакан наполовину полным. Пессимист — наполовину пустым. Программист — стакан объявлен, но не инициализирован.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Почему программисты путают Хэллоуин и Рождество? Потому что Oct 31 == Dec 25.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "— Доктор, у меня плохая память. — И давно это у вас? — Что именно?", author: "Анекдот", tag: "анекдоты" },
+  { type: "joke", text: "Я не толстый, я просто накапливаю энергию для зимней спячки.", author: "Народная мудрость", tag: "жизненные" },
+  { type: "joke", text: "Штирлиц шёл по улице. Мимо проехал трамвай. «Неужели?» — подумал Штирлиц.", author: "Анекдот", tag: "анекдоты" },
+  { type: "joke", text: "У программиста спрашивают: «Как пройти в библиотеку?» — «Идите прямо, на первом перекрёстке поверните налево, там будет библиотека». — «А если я не программист?» — «Тогда идите как хотите».", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "— Как дела? — Как в сказке: чем дальше, тем страшнее.", author: "Чёрный юмор", tag: "чёрный юмор" },
+  { type: "joke", text: "Оптимист — это человек, который считает, что мир не станет хуже, если он умрёт. Пессимист — что станет.", author: "Чёрный юмор", tag: "чёрный юмор" },
+  { type: "joke", text: "Я не боюсь смерти. Я просто не хочу присутствовать при этом событии.", author: "Вуди Аллен", tag: "чёрный юмор" },
+  { type: "joke", text: "— Доктор, я проживу ещё год? — Ну, если будете платить вовремя...", author: "Чёрный юмор", tag: "чёрный юмор" },
+  { type: "joke", text: "Жизнь — это болезнь, передающаяся половым путём и заканчивающаяся летальным исходом.", author: "Чёрный юмор", tag: "чёрный юмор" },
+  { type: "joke", text: "Кофе — это не напиток, это состояние души. Особенно утром в понедельник.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не просыпаюсь. Я просто открываю глаза и жду, когда придёт кофе.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Моя кровать — это магнит, а я — металл. Утром расставание даётся тяжело.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не опаздываю. Я просто появляюсь в тот момент, когда все уже поняли, что без меня скучно.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "У меня есть два режима: «всё горит» и «мне всё равно».", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не забываю. Я просто освобождаю место для новой информации.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Спорт — это здоровье. Здоровье — это жизнь. Жизнь — это спорт. Но я всё равно лежу.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Утро добрым не бывает. Оно бывает только с кофе.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Я не ленивый. Я в режиме ожидания вдохновения.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Кто рано встаёт, тот всех бесит.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Не откладывай на завтра то, что можно сделать послезавтра.", author: "Оскар Уайльд", tag: "короткие" },
+  { type: "joke", text: "Я не умный. Я просто хорошо гуглю.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Ты уникален. Так же, как и все остальные.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Не грусти. Улыбнись. Всем плевать.", author: "Неизвестный", tag: "чёрный юмор" },
+  { type: "joke", text: "Всё хорошее в жизни либо вредно, либо аморально, либо от него толстеют.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Молодость — это недостаток, который быстро проходит.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не старый. Я просто консервированный.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Век живи — век учись. И всё равно дураком помрёшь.", author: "Русская пословица", tag: "жизненные" },
+  { type: "joke", text: "Не имей сто рублей, а имей сто друзей. Но лучше — и то, и другое.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Бесплатный сыр бывает только в мышеловке. И в моём холодильнике, если я забуду его купить.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Если жизнь даёт тебе лимоны — сделай лимонад. Если даёт грабли — наступи и иди дальше.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Хорошо там, где нас нет. Но и нас там нет — так что не проверишь.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не толстый. Я просто широкий в кости. И в талии.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не ленивый. Я энергоэффективный.", author: "Неизвестный", tag: "IT-юмор" },
+  { type: "joke", text: "Это не баг. Это фича.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Если с первого раза не получилось — перезагрузи.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Программист — это машина для превращения кофе в код.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Пиксель — это не ошибка. Это фича.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Хороший код — это код, который понятен даже тебе через год.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Почему программисты не ходят на природу? Потому что там нет Wi-Fi.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Программист — это человек, который решает проблему, о которой вы не знали, способом, который вы не понимаете.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Что такое программист? Это тот, кто смотрит на пустой экран и ждёт вдохновения. А потом пишет «Hello, World!» и идёт пить кофе.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Почему программисты путают Хэллоуин и Рождество? Потому что Oct 31 == Dec 25.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не программист. Я просто хорошо гуглю ошибки.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Если код работает — не трогай его.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Программист — это тот, кто может объяснить, почему его код не работает, но не может объяснить, почему он работает.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "У меня есть два состояния: «всё работает» и «я не знаю, почему это работает».", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не опаздываю. Я просто загружаюсь.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Мой мозг — это браузер с 50 открытыми вкладками, и все они зависли.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не забываю. Я просто очищаю кэш.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Сон — это как перезагрузка. Иногда помогает, иногда нет.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не ленивый. Я просто в режиме ожидания.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Жизнь — это как игра. Иногда ты выигрываешь, иногда тебя кикают.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не проигрываю. Я просто учусь, как не надо делать.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Ты не можешь изменить направление ветра. Но ты можешь купить вентилятор.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не толстый. Я просто накапливаю энергию для зимней спячки.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Мой любимый вид спорта — это сон. И я в нём чемпион.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не ленивый. Я просто в режиме энергосбережения.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не опаздываю. Я просто появляюсь в тот момент, когда все уже поняли, что без меня скучно.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не забываю. Я просто освобождаю место для новой информации.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Моя кровать — это магнит. А я — металл. Утром расставание даётся тяжело.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Утро добрым не бывает. Оно бывает только с кофе.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Я не ленивый. Я в режиме ожидания вдохновения.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Кто рано встаёт, тот всех бесит.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Не откладывай на завтра то, что можно сделать послезавтра.", author: "Оскар Уайльд", tag: "короткие" },
+  { type: "joke", text: "Я не умный. Я просто хорошо гуглю.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Ты уникален. Так же, как и все остальные.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Не грусти. Улыбнись. Всем плевать.", author: "Неизвестный", tag: "чёрный юмор" },
+  { type: "joke", text: "Всё хорошее в жизни либо вредно, либо аморально, либо от него толстеют.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Молодость — это недостаток, который быстро проходит.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не старый. Я просто консервированный.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Век живи — век учись. И всё равно дураком помрёшь.", author: "Русская пословица", tag: "жизненные" },
+  { type: "joke", text: "Не имей сто рублей, а имей сто друзей. Но лучше — и то, и другое.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Бесплатный сыр бывает только в мышеловке. И в моём холодильнике, если я забуду его купить.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Если жизнь даёт тебе лимоны — сделай лимонад. Если даёт грабли — наступи и иди дальше.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Хорошо там, где нас нет. Но и нас там нет — так что не проверишь.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не толстый. Я просто широкий в кости. И в талии.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не ленивый. Я энергоэффективный.", author: "Неизвестный", tag: "IT-юмор" },
+  { type: "joke", text: "Это не баг. Это фича.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Если с первого раза не получилось — перезагрузи.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Программист — это машина для превращения кофе в код.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Пиксель — это не ошибка. Это фича.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Хороший код — это код, который понятен даже тебе через год.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Почему программисты не ходят на природу? Потому что там нет Wi-Fi.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Программист — это человек, который решает проблему, о которой вы не знали, способом, который вы не понимаете.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Что такое программист? Это тот, кто смотрит на пустой экран и ждёт вдохновения. А потом пишет «Hello, World!» и идёт пить кофе.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Почему программисты путают Хэллоуин и Рождество? Потому что Oct 31 == Dec 25.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не программист. Я просто хорошо гуглю ошибки.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Если код работает — не трогай его.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Программист — это тот, кто может объяснить, почему его код не работает, но не может объяснить, почему он работает.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "У меня есть два состояния: «всё работает» и «я не знаю, почему это работает».", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не опаздываю. Я просто загружаюсь.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Мой мозг — это браузер с 50 открытыми вкладками, и все они зависли.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не забываю. Я просто очищаю кэш.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Сон — это как перезагрузка. Иногда помогает, иногда нет.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не ленивый. Я просто в режиме ожидания.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Жизнь — это как игра. Иногда ты выигрываешь, иногда тебя кикают.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не проигрываю. Я просто учусь, как не надо делать.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Ты не можешь изменить направление ветра. Но ты можешь купить вентилятор.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не толстый. Я просто накапливаю энергию для зимней спячки.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Мой любимый вид спорта — это сон. И я в нём чемпион.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не ленивый. Я просто в режиме энергосбережения.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не опаздываю. Я просто появляюсь в тот момент, когда все уже поняли, что без меня скучно.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не забываю. Я просто освобождаю место для новой информации.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Моя кровать — это магнит. А я — металл. Утром расставание даётся тяжело.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Утро добрым не бывает. Оно бывает только с кофе.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Я не ленивый. Я в режиме ожидания вдохновения.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Кто рано встаёт, тот всех бесит.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Не откладывай на завтра то, что можно сделать послезавтра.", author: "Оскар Уайльд", tag: "короткие" },
+  { type: "joke", text: "Я не умный. Я просто хорошо гуглю.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Ты уникален. Так же, как и все остальные.", author: "Неизвестный", tag: "короткие" },
+  { type: "joke", text: "Не грусти. Улыбнись. Всем плевать.", author: "Неизвестный", tag: "чёрный юмор" },
+  { type: "joke", text: "Всё хорошее в жизни либо вредно, либо аморально, либо от него толстеют.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Молодость — это недостаток, который быстро проходит.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не старый. Я просто консервированный.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Век живи — век учись. И всё равно дураком помрёшь.", author: "Русская пословица", tag: "жизненные" },
+  { type: "joke", text: "Не имей сто рублей, а имей сто друзей. Но лучше — и то, и другое.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Бесплатный сыр бывает только в мышеловке. И в моём холодильнике, если я забуду его купить.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Если жизнь даёт тебе лимоны — сделай лимонад. Если даёт грабли — наступи и иди дальше.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Хорошо там, где нас нет. Но и нас там нет — так что не проверишь.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не толстый. Я просто широкий в кости. И в талии.", author: "Неизвестный", tag: "жизненные" },
+  { type: "joke", text: "Я не ленивый. Я энергоэффективный.", author: "Неизвестный", tag: "IT-юмор" },
+  { type: "joke", text: "Это не баг. Это фича.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Если с первого раза не получилось — перезагрузи.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Программист — это машина для превращения кофе в код.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Пиксель — это не ошибка. Это фича.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Хороший код — это код, который понятен даже тебе через год.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Почему программисты не ходят на природу? Потому что там нет Wi-Fi.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Программист — это человек, который решает проблему, о которой вы не знали, способом, который вы не понимаете.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Что такое программист? Это тот, кто смотрит на пустой экран и ждёт вдохновения. А потом пишет «Hello, World!» и идёт пить кофе.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Почему программисты путают Хэллоуин и Рождество? Потому что Oct 31 == Dec 25.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не программист. Я просто хорошо гуглю ошибки.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Если код работает — не трогай его.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Программист — это тот, кто может объяснить, почему его код не работает, но не может объяснить, почему он работает.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "У меня есть два состояния: «всё работает» и «я не знаю, почему это работает».", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не опаздываю. Я просто загружаюсь.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Мой мозг — это браузер с 50 открытыми вкладками, и все они зависли.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не забываю. Я просто очищаю кэш.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Сон — это как перезагрузка. Иногда помогает, иногда нет.", author: "IT-фольклор", tag: "IT-юмор" },
+  { type: "joke", text: "Я не ленивый. Я просто в режиме ожидания.", author: "IT-фольклор", tag: "IT-юмор" },
+];
+
+    const CATEGORIES = {
+      quote: ["мотивация", "жизнь", "мудрость", "философия", "успех", "юмор"],
+      joke: ["анекдоты", "каламбуры", "чёрный юмор", "IT-юмор", "жизненные", "короткие"]
+    };
+
+    const palettesQuote = [
+      ["#e9c46a", "#f4a261", "#8ecae6"],
+      ["#a0e7e5", "#b4f8c8", "#fbe7c6"],
+      ["#90e0ef", "#48cae4", "#00b4d8"],
+      ["#c77dff", "#9d4edd", "#7b2cbf"]
+    ];
+    const palettesJoke = [
+      ["#f72585", "#b5179e", "#7209b7"],
+      ["#ffb4a2", "#ffcdb2", "#b5838d"],
+      ["#ffd166", "#ff9f1c", "#ffbf69"],
+      ["#06d6a0", "#118ab2", "#ef476f"]
+    ];
+
+    // ==================================================
+    // 2. ЭЛЕМЕНТЫ
+    // ==================================================
+    const quoteTextEl    = document.getElementById("quote-text");
+    const quoteAuthorEl  = document.getElementById("quote-author");
+    const quoteTagEl     = document.getElementById("quote-tag");
+    const quoteAnimEl    = document.getElementById("quote-anim");
+    const quoteCardEl    = document.getElementById("quote-card");
+    const dailyBadgeEl   = document.getElementById("daily-badge");
+    const newQuoteBtn    = document.getElementById("new-quote-btn");
+    const copyBtn        = document.getElementById("copy-btn");
+    const speakBtn       = document.getElementById("speak-btn");
+    const dailyBtn       = document.getElementById("daily-btn");
+    const addQuoteBtn    = document.getElementById("add-quote-btn");
+    const counterEl      = document.getElementById("counter");
+    const favToggle      = document.getElementById("fav-toggle");
+    const editCurrentBtn = document.getElementById("edit-current-btn");
+    const favCountEl     = document.getElementById("fav-count");
+    const openFavBtn     = document.getElementById("open-fav");
+    const openMineBtn    = document.getElementById("open-mine");
+    const closeFavBtn    = document.getElementById("close-fav");
+    const closeMineBtn   = document.getElementById("close-mine");
+    const favPanel       = document.getElementById("fav-panel");
+    const minePanel      = document.getElementById("mine-panel");
+    const favListEl      = document.getElementById("fav-list");
+    const mineListEl     = document.getElementById("mine-list");
+    const themeToggle    = document.getElementById("theme-toggle");
+    const themeIcon      = document.getElementById("theme-icon");
+    const soundToggle    = document.getElementById("sound-toggle");
+    const toastEl        = document.getElementById("toast");
+    const filtersEl      = document.getElementById("filters");
+    const modeTabsEl     = document.getElementById("mode-tabs");
+    const modeSliderEl   = document.getElementById("mode-slider");
+    const addPanel       = document.getElementById("add-panel");
+    const addForm        = document.getElementById("add-form");
+    const closeAddBtn    = document.getElementById("close-add");
+    const addTypeEl      = document.getElementById("add-type");
+    const addTagEl       = document.getElementById("add-tag");
+    const addTextEl      = document.getElementById("add-text");
+    const addAuthorEl    = document.getElementById("add-author");
+    const authorLabelEl  = document.getElementById("author-label");
+    const editIndexEl    = document.getElementById("edit-index");
+    const formTitleEl    = document.getElementById("form-title");
+    const analyticsBtn   = document.getElementById("analytics-btn");
+    const analyticsPanel = document.getElementById("analytics-panel");
+    const analyticsBody  = document.getElementById("analytics-body");
+    const closeAnalytics = document.getElementById("close-analytics");
+    const resetAllBtn    = document.getElementById("reset-all-btn");
+    const resetPanel     = document.getElementById("reset-panel");
+    const closeResetBtn  = document.getElementById("close-reset");
+    const cancelResetBtn = document.getElementById("cancel-reset");
+    const confirmResetBtn = document.getElementById("confirm-reset");
+
+    // ==================================================
+    // 3. СОСТОЯНИЕ
+    // ==================================================
+    let userItems   = loadFromStorage("userItems", []);
+    let favorites   = loadFromStorage("favorites", []);
+    let viewedCount = Number(localStorage.getItem("viewedCount")) || 0;
+    let quoteStats  = loadFromStorage("quoteStats", {});
+    let currentMode = "quote";
+    let currentFilter = "all";
+    let currentItem = null;
+    let historyStack = [];
+    let isAnimating = false;
+    let animTimer = null;
+    let remainingKeys = [];
+    let isDailyMode = false;
+
+    let soundVolume = Number(localStorage.getItem("soundVolume"));
+    if (isNaN(soundVolume)) soundVolume = 0.5;
+    let soundMuted = localStorage.getItem("soundMuted") === "1";
+
+    const panelOrigins = new WeakMap();
+
+    // ==================================================
+    // 4. УТИЛИТЫ
+    // ==================================================
+    function loadFromStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+    function saveToStorage(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
+
+    function computeOrigin(panelEl, originEl) {
+      const panel = panelEl.querySelector(".panel");
+      if (!panel) return null;
+      if (!originEl) {
+        return { x: panel.offsetWidth / 2, y: panel.offsetHeight / 2 };
+      }
+      const pr = panel.getBoundingClientRect();
+      const or = originEl.getBoundingClientRect();
+      const ox = or.left + or.width / 2;
+      const oy = or.top + or.height / 2;
+      return { x: ox - pr.left, y: oy - pr.top };
+    }
+
+    function applyOrigin(panelEl, originEl) {
+      const panel = panelEl.querySelector(".panel");
+      if (!panel) return;
+      const o = computeOrigin(panelEl, originEl);
+      if (!o) return;
+      panel.style.transformOrigin = `${o.x}px ${o.y}px`;
+    }
+
+    function openPanel(panelEl, originEl) {
+      panelEl.classList.remove("closing");
+      panelOrigins.set(panelEl, originEl || null);
+      applyOrigin(panelEl, originEl);
+      const panel = panelEl.querySelector(".panel");
+      if (panel) void panel.offsetWidth;
+      panelEl.classList.add("open");
+    }
+
+    function closePanel(panelEl) {
+      if (!panelEl.classList.contains("open")) return;
+      const originEl = panelOrigins.get(panelEl) || null;
+      applyOrigin(panelEl, originEl);
+      const panel = panelEl.querySelector(".panel");
+      if (panel) void panel.offsetWidth;
+      panelEl.classList.add("closing");
+      setTimeout(() => {
+        panelEl.classList.remove("open", "closing");
+      }, 380);
+    }
+
+    function pulseIcon(btn) {
+      btn.classList.remove("clicked");
+      void btn.offsetWidth;
+      btn.classList.add("clicked");
+      setTimeout(() => btn.classList.remove("clicked"), 550);
+    }
+
+    function itemKey(q) { return q.type + "|" + q.text + "|" + (q.author || ""); }
+    function getAllItems() { return baseQuotes.concat(userItems); }
+
+    function getPool() {
+      let pool = getAllItems();
+      if (currentMode !== "all") pool = pool.filter(x => x.type === currentMode);
+      if (currentFilter !== "all") pool = pool.filter(x => x.tag === currentFilter);
+      return pool;
+    }
+
+    function applyPaletteForType(type) {
+      const arr = type === "joke" ? palettesJoke : palettesQuote;
+      const palette = arr[Math.floor(Math.random() * arr.length)];
+      document.body.style.setProperty("--accent-1", palette[0]);
+      document.body.style.setProperty("--accent-2", palette[1]);
+      document.body.style.setProperty("--accent-3", palette[2]);
+    }
+
+    // ==================================================
+    // 5. ЗВУК
+    // ==================================================
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      return audioCtx;
+    }
+    function playTone(freqStart, freqEnd, duration, type = "sine") {
+      if (soundMuted || soundVolume <= 0) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      if (ctx.state === "suspended") ctx.resume();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(1, freqEnd), ctx.currentTime + duration);
+      const vol = 0.001 + soundVolume * 0.25;
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration + 0.02);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration + 0.03);
+    }
+    function playPop()       { playTone(600, 220, 0.12); }
+    function playPanelOpen() { playTone(420, 720, 0.10); }
+    function playPanelClose(){ playTone(700, 380, 0.09); }
+    function playTheme()     { playTone(520, 900, 0.13); }
+
+    function updateSoundIcon() {
+      if (soundMuted || soundVolume <= 0) {
+        soundToggle.textContent = "🔇";
+        soundToggle.title = "Звук выключен";
+      } else if (soundVolume < 0.75) {
+        soundToggle.textContent = "🔉";
+        soundToggle.title = "Громкость 50%";
+      } else {
+        soundToggle.textContent = "🔊";
+        soundToggle.title = "Громкость 100%";
+      }
+    }
+
+    soundToggle.addEventListener("click", () => {
+      pulseIcon(soundToggle);
+      if (soundMuted || soundVolume <= 0) {
+        soundMuted = false;
+        soundVolume = 0.5;
+        localStorage.setItem("soundMuted", "0");
+      } else if (soundVolume < 0.75) {
+        soundVolume = 1;
+      } else {
+        soundMuted = true;
+        localStorage.setItem("soundMuted", "1");
+      }
+      localStorage.setItem("soundVolume", soundVolume);
+      updateSoundIcon();
+      playPop();
+    });
+
+    // ==================================================
+    // 6. ПОЛЗУНОК
+    // ==================================================
+    function moveSliderTo(tabEl) {
+      if (!tabEl) return;
+      const tabsRect = modeTabsEl.getBoundingClientRect();
+      const tabRect = tabEl.getBoundingClientRect();
+      const offsetLeft = tabRect.left - tabsRect.left;
+      modeSliderEl.style.width = tabRect.width + "px";
+      modeSliderEl.style.transform = "translateX(" + offsetLeft + "px)";
+    }
+
+    // ==================================================
+    // 7. ФИЛЬТРЫ
+    // ==================================================
+    function renderFilters() {
+      let tags = [];
+      if (currentMode === "all") {
+        tags = [...CATEGORIES.quote, ...CATEGORIES.joke];
+      } else {
+        tags = [...CATEGORIES[currentMode]];
+      }
+      if (currentFilter !== "all" && !tags.includes(currentFilter)) {
+        currentFilter = "all";
+      }
+      filtersEl.innerHTML = "";
+      const allBtn = document.createElement("button");
+      allBtn.className = "filter-btn" + (currentFilter === "all" ? " active" : "");
+      allBtn.dataset.tag = "all";
+      allBtn.textContent = "Все";
+      filtersEl.appendChild(allBtn);
+      tags.forEach(tag => {
+        const btn = document.createElement("button");
+        btn.className = "filter-btn" + (currentFilter === tag ? " active" : "");
+        btn.dataset.tag = tag;
+        btn.textContent = tag.charAt(0).toUpperCase() + tag.slice(1);
+        filtersEl.appendChild(btn);
+      });
+      filtersEl.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          filtersEl.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentFilter = btn.dataset.tag;
+          remainingKeys = [];
+          isDailyMode = false;
+          dailyBadgeEl.style.display = "none";
+          showNextItem();
+        });
+      });
+    }
+
+    modeTabsEl.addEventListener("click", (e) => {
+      const tab = e.target.closest(".mode-tab");
+      if (!tab) return;
+      modeTabsEl.querySelectorAll(".mode-tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      moveSliderTo(tab);
+      currentMode = tab.dataset.mode;
+      currentFilter = "all";
+      remainingKeys = [];
+      isDailyMode = false;
+      dailyBadgeEl.style.display = "none";
+      renderFilters();
+      showNextItem();
+    });
+
+    function initSlider() {
+      const activeTab = modeTabsEl.querySelector(".mode-tab.active");
+      requestAnimationFrame(() => moveSliderTo(activeTab));
+    }
+    window.addEventListener("resize", initSlider);
+
+    // ==================================================
+    // 8. ПОКАЗ (круг без повторов)
+    // ==================================================
+    function updateCounter() {
+      counterEl.textContent = "Просмотрено: " + viewedCount;
+    }
+
+    function rebuildRemaining(pool) {
+      const curKey = currentItem ? itemKey(currentItem) : null;
+      const keys = pool.map(itemKey).filter(k => k !== curKey);
+      for (let i = keys.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [keys[i], keys[j]] = [keys[j], keys[i]];
+      }
+      remainingKeys = keys;
+    }
+
+    function pickNextFromPool(pool) {
+      if (pool.length === 0) return null;
+      const poolKeys = new Set(pool.map(itemKey));
+      const valid = remainingKeys.every(k => poolKeys.has(k));
+      if (!valid || remainingKeys.length === 0) {
+        if (pool.length === 1) return pool[0];
+        rebuildRemaining(pool);
+        if (remainingKeys.length === 0) return pool[0];
+      }
+      const key = remainingKeys.pop();
+      return pool.find(q => itemKey(q) === key) || pool[0];
+    }
+
+    function renderItem(item, isDaily = false) {
+      if (currentItem && !isDaily) {
+        historyStack.push(currentItem);
+      }
+      currentItem = item;
+      isDailyMode = isDaily;
+      quoteCardEl.classList.toggle("is-joke", item.type === "joke");
+      updateFavHeart();
+      editCurrentBtn.style.display = item.source === "user" ? "" : "none";
+
+      if (isDaily) {
+        dailyBadgeEl.textContent = "🎲 Шутка дня";
+        dailyBadgeEl.style.display = "";
+      } else {
+        dailyBadgeEl.style.display = "none";
+      }
+
+      quoteAnimEl.classList.remove("slide-in");
+      quoteAnimEl.classList.add("slide-out");
+
+      animTimer = setTimeout(() => {
+        quoteTextEl.textContent = (item.type === "quote" ? "«" : "") + item.text + (item.type === "quote" ? "»" : "");
+        quoteAuthorEl.textContent = item.author ? "— " + item.author : "";
+        quoteTagEl.textContent = item.tag;
+        quoteTagEl.style.display = "";
+        applyPaletteForType(item.type);
+        quoteAnimEl.classList.remove("slide-out");
+        quoteAnimEl.classList.add("slide-in");
+        animTimer = setTimeout(() => {
+          quoteAnimEl.classList.remove("slide-in");
+          isAnimating = false;
+        }, 400);
+      }, 280);
+
+      viewedCount++;
+      localStorage.setItem("viewedCount", viewedCount);
+      updateCounter();
+      const key = itemKey(item);
+      quoteStats[key] = (quoteStats[key] || 0) + 1;
+      saveToStorage("quoteStats", quoteStats);
+    }
+
+    function showNextItem() {
+      if (isAnimating) {
+        clearTimeout(animTimer);
+        isAnimating = false;
+        quoteAnimEl.classList.remove("slide-out", "slide-in");
+      }
+      const pool = getPool();
+      if (pool.length === 0) {
+        currentItem = null;
+        quoteCardEl.classList.remove("is-joke");
+        quoteTextEl.textContent = "База пуста. Проверь массив baseQuotes в коде.";
+        quoteAuthorEl.textContent = "— Данные не загружены";
+        quoteTagEl.textContent = "";
+        quoteTagEl.style.display = "none";
+        dailyBadgeEl.style.display = "none";
+        favToggle.style.display = "none";
+        editCurrentBtn.style.display = "none";
+        updateFavHeart();
+        return;
+      }
+      favToggle.style.display = "";
+      const next = pickNextFromPool(pool);
+      if (!next) return;
+      isAnimating = true;
+      playPop();
+      renderItem(next, false);
+    }
+
+    // ==================================================
+    // 9. ШУТКА ДНЯ
+    // ==================================================
+    function getJokeOfDay() {
+      const jokes = getAllItems().filter(x => x.type === "joke");
+      if (jokes.length === 0) return null;
+      const now = new Date();
+      const dayKey = now.getFullYear() + "-" +
+                     String(now.getMonth() + 1).padStart(2, "0") + "-" +
+                     String(now.getDate()).padStart(2, "0");
+      let hash = 0;
+      for (let i = 0; i < dayKey.length; i++) {
+        hash = (hash * 31 + dayKey.charCodeAt(i)) | 0;
+      }
+      const idx = Math.abs(hash) % jokes.length;
+      return jokes[idx];
+    }
+
+    dailyBtn.addEventListener("click", () => {
+      const joke = getJokeOfDay();
+      if (!joke) { showToast("Нет шуток для «Шутки дня»"); return; }
+      if (isAnimating) {
+        clearTimeout(animTimer);
+        isAnimating = false;
+        quoteAnimEl.classList.remove("slide-out", "slide-in");
+      }
+      isAnimating = true;
+      playPop();
+      renderItem(joke, true);
+      showToast("🎲 Шутка дня");
+    });
+
+    // ==================================================
+    // 10. ИЗБРАННОЕ
+    // ==================================================
+    function isCurrentFavorite() {
+      if (!currentItem) return false;
+      return favorites.some(f => itemKey(f) === itemKey(currentItem));
+    }
+    function updateFavHeart() {
+      if (!currentItem) {
+        favToggle.classList.remove("active");
+        favToggle.textContent = "♡";
+        favCountEl.textContent = favorites.length;
+        return;
+      }
+      if (isCurrentFavorite()) {
+        favToggle.classList.add("active");
+        favToggle.textContent = "♥";
+      } else {
+        favToggle.classList.remove("active");
+        favToggle.textContent = "♡";
+      }
+      favCountEl.textContent = favorites.length;
+    }
+    function toggleFavorite() {
+      if (!currentItem) return;
+      if (isCurrentFavorite()) {
+        favorites = favorites.filter(f => itemKey(f) !== itemKey(currentItem));
+        showToast("Удалено из избранного");
+      } else {
+        favorites.push({ ...currentItem });
+        showToast("Добавлено в избранное");
+      }
+      saveToStorage("favorites", favorites);
+      updateFavHeart();
+      renderFavList();
+      playPop();
+    }
+    favToggle.addEventListener("click", toggleFavorite);
+
+    editCurrentBtn.addEventListener("click", () => {
+      if (!currentItem || currentItem.source !== "user") return;
+      const idx = userItems.findIndex(q => itemKey(q) === itemKey(currentItem));
+      if (idx >= 0) openEditForm(idx);
+    });
+
+    function renderFavList() {
+      if (favorites.length === 0) {
+        favListEl.innerHTML = '<div class="empty-state">Пока пусто. Нажми ♡ на карточке.</div>';
+        return;
+      }
+      favListEl.innerHTML = "";
+      favorites.forEach((fav, i) => {
+        const item = document.createElement("div");
+        item.className = "fav-item";
+        item.innerHTML = `
+          <div class="fav-item-text">
+            ${fav.type === "quote" ? "«" + fav.text + "»" : fav.text}
+            <span class="fav-item-author">— ${fav.author || "без автора"} · ${fav.tag}</span>
+          </div>
+          <div class="item-actions">
+            <button class="fav-remove" data-index="${i}" title="Удалить">✕</button>
+          </div>
+        `;
+        favListEl.appendChild(item);
+      });
+      favListEl.querySelectorAll(".fav-remove").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const idx = Number(e.currentTarget.dataset.index);
+          favorites.splice(idx, 1);
+          saveToStorage("favorites", favorites);
+          renderFavList();
+          updateFavHeart();
+        });
+      });
+    }
+
+    openFavBtn.addEventListener("click", () => {
+      pulseIcon(openFavBtn);
+      renderFavList();
+      openPanel(favPanel, openFavBtn);
+      playPanelOpen();
+    });
+    closeFavBtn.addEventListener("click", () => { closePanel(favPanel); playPanelClose(); });
+    favPanel.addEventListener("click", (e) => { if (e.target === favPanel) { closePanel(favPanel); playPanelClose(); } });
+
+    // ==================================================
+    // 11. МОИ
+    // ==================================================
+    function renderMineList() {
+      if (userItems.length === 0) {
+        mineListEl.innerHTML = '<div class="empty-state">Пока пусто. Добавь свою цитату или шутку через кнопку «Добавить».</div>';
+        return;
+      }
+      mineListEl.innerHTML = "";
+      userItems.forEach((item, i) => {
+        const el = document.createElement("div");
+        el.className = "fav-item";
+        el.innerHTML = `
+          <div class="fav-item-text">
+            ${item.type === "quote" ? "«" + item.text + "»" : item.text}
+            <span class="fav-item-author">— ${item.author || "без автора"} · ${item.tag} · ${item.type === "quote" ? "цитата" : "шутка"}</span>
+          </div>
+          <div class="item-actions">
+            <button class="fav-edit" data-index="${i}" title="Редактировать">✏️</button>
+            <button class="fav-remove" data-index="${i}" title="Удалить">✕</button>
+          </div>
+        `;
+        mineListEl.appendChild(el);
+      });
+      mineListEl.querySelectorAll(".fav-edit").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const idx = Number(e.currentTarget.dataset.index);
+          openEditForm(idx);
+        });
+      });
+      mineListEl.querySelectorAll(".fav-remove").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const idx = Number(e.currentTarget.dataset.index);
+          const removed = userItems[idx];
+          userItems.splice(idx, 1);
+          saveToStorage("userItems", userItems);
+          favorites = favorites.filter(f => itemKey(f) !== itemKey(removed));
+          saveToStorage("favorites", favorites);
+          updateFavHeart();
+          renderMineList();
+          remainingKeys = [];
+          showToast("Удалено");
+        });
+      });
+    }
+
+    openMineBtn.addEventListener("click", () => {
+      pulseIcon(openMineBtn);
+      renderMineList();
+      openPanel(minePanel, openMineBtn);
+      playPanelOpen();
+    });
+    closeMineBtn.addEventListener("click", () => { closePanel(minePanel); playPanelClose(); });
+    minePanel.addEventListener("click", (e) => { if (e.target === minePanel) { closePanel(minePanel); playPanelClose(); } });
+
+    // ==================================================
+    // 12. ТЕМА
+    // ==================================================
+    function applyTheme(theme) {
+      if (theme === "light") {
+        document.body.classList.add("light");
+        themeIcon.textContent = "☀️";
+      } else {
+        document.body.classList.remove("light");
+        themeIcon.textContent = "🌙";
+      }
+    }
+    function initTheme() {
+      applyTheme(localStorage.getItem("theme") || "dark");
+    }
+    themeToggle.addEventListener("click", () => {
+      pulseIcon(themeToggle);
+      const isLight = document.body.classList.contains("light");
+      const next = isLight ? "dark" : "light";
+      applyTheme(next);
+      localStorage.setItem("theme", next);
+      playTheme();
+    });
+
+    // ==================================================
+    // 13. КОПИРОВАНИЕ
+    // ==================================================
+    async function copyCurrent() {
+      if (!currentItem) return;
+      const textToCopy = currentItem.type === "quote"
+        ? `«${currentItem.text}» — ${currentItem.author || "неизвестен"}`
+        : currentItem.text;
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        showToast("Скопировано!");
+        playPop();
+      } catch (err) {
+        const textarea = document.createElement("textarea");
+        textarea.value = textToCopy;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        try { document.execCommand("copy"); showToast("Скопировано!"); }
+        catch (e) { showToast("Не удалось скопировать"); }
+        document.body.removeChild(textarea);
+      }
+    }
+    copyBtn.addEventListener("click", copyCurrent);
+
+    // ==================================================
+    // 14. ОЗВУЧИВАНИЕ
+    // ==================================================
+    function speakCurrent() {
+      if (!currentItem) return;
+      if (!("speechSynthesis" in window)) {
+        showToast("Озвучивание не поддерживается");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const text = currentItem.type === "quote"
+        ? `${currentItem.text}. ${currentItem.author || ""}`
+        : currentItem.text;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ru-RU";
+      utter.rate = 1;
+      utter.pitch = 1;
+      const voices = window.speechSynthesis.getVoices();
+      const ru = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ru"));
+      if (ru) utter.voice = ru;
+      window.speechSynthesis.speak(utter);
+      playPop();
+    }
+    speakBtn.addEventListener("click", speakCurrent);
+
+    // ==================================================
+    // 15. ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ
+    // ==================================================
+    function fillTagOptions(type, selected) {
+      addTagEl.innerHTML = "";
+      CATEGORIES[type].forEach(tag => {
+        const opt = document.createElement("option");
+        opt.value = tag;
+        opt.textContent = tag.charAt(0).toUpperCase() + tag.slice(1);
+        if (tag === selected) opt.selected = true;
+        addTagEl.appendChild(opt);
+      });
+    }
+
+    function updateAuthorField() {
+      if (addTypeEl.value === "joke") {
+        authorLabelEl.textContent = "Автор (необязательно)";
+        addAuthorEl.placeholder = "Можно оставить пустым";
+      } else {
+        authorLabelEl.textContent = "Автор";
+        addAuthorEl.placeholder = "Например: Конфуций";
+      }
+    }
+
+    addTypeEl.addEventListener("change", () => {
+      fillTagOptions(addTypeEl.value);
+      updateAuthorField();
+    });
+
+    function openAddForm() {
+      editIndexEl.value = "-1";
+      formTitleEl.textContent = "➕ Добавить";
+      addTypeEl.value = "quote";
+      addTypeEl.disabled = false;
+      fillTagOptions("quote");
+      updateAuthorField();
+      addTextEl.value = "";
+      addAuthorEl.value = "";
+      openPanel(addPanel, addQuoteBtn);
+      playPanelOpen();
+      setTimeout(() => addTextEl.focus(), 100);
+    }
+
+    function openEditForm(index) {
+      const it = userItems[index];
+      if (!it) return;
+      editIndexEl.value = String(index);
+      formTitleEl.textContent = "✏️ Редактировать";
+      addTypeEl.value = it.type;
+      addTypeEl.disabled = true;
+      fillTagOptions(it.type, it.tag);
+      updateAuthorField();
+      addTextEl.value = it.text;
+      addAuthorEl.value = it.author || "";
+
+      const clickedBtn = document.activeElement;
+      closePanel(favPanel);
+      closePanel(minePanel);
+      setTimeout(() => {
+        openPanel(addPanel, clickedBtn && clickedBtn.getBoundingClientRect ? clickedBtn : null);
+        playPanelOpen();
+      }, 60);
+      setTimeout(() => addTextEl.focus(), 160);
+    }
+
+    addQuoteBtn.addEventListener("click", () => {
+      pulseIcon(addQuoteBtn);
+      openAddForm();
+    });
+    closeAddBtn.addEventListener("click", () => { closePanel(addPanel); playPanelClose(); });
+    addPanel.addEventListener("click", (e) => { if (e.target === addPanel) { closePanel(addPanel); playPanelClose(); } });
+
+    addForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const type = addTypeEl.value;
+      const text = addTextEl.value.trim();
+      const author = addAuthorEl.value.trim();
+      const tag = addTagEl.value;
+      if (!text) return;
+      const editIdx = Number(editIndexEl.value);
+
+      if (editIdx >= 0) {
+        const old = userItems[editIdx];
+        const oldKey = itemKey(old);
+        const updated = { type: old.type, text, author: author || "", tag, source: "user" };
+        userItems[editIdx] = updated;
+        saveToStorage("userItems", userItems);
+        const newKey = itemKey(updated);
+        if (oldKey !== newKey && quoteStats[oldKey]) {
+          quoteStats[newKey] = (quoteStats[newKey] || 0) + quoteStats[oldKey];
+          delete quoteStats[oldKey];
+          saveToStorage("quoteStats", quoteStats);
+        }
+        favorites = favorites.map(f => itemKey(f) === oldKey ? { ...updated } : f);
+        saveToStorage("favorites", favorites);
+        if (currentItem && itemKey(currentItem) === oldKey) {
+          currentItem = { ...updated };
+          quoteTextEl.textContent = updated.type === "quote" ? "«" + updated.text + "»" : updated.text;
+          quoteAuthorEl.textContent = updated.author ? "— " + updated.author : "";
+          quoteTagEl.textContent = updated.tag;
+          updateFavHeart();
+        }
+        showToast("Обновлено!");
+      } else {
+        userItems.push({ type, text, author: author || "", tag, source: "user" });
+        saveToStorage("userItems", userItems);
+        showToast("Добавлено!");
+      }
+
+      editIndexEl.value = "-1";
+      addTypeEl.disabled = false;
+      addTextEl.value = "";
+      addAuthorEl.value = "";
+      closePanel(addPanel);
+      playPop();
+
+      currentMode = type;
+      modeTabsEl.querySelectorAll(".mode-tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.mode === type);
+      });
+      moveSliderTo(modeTabsEl.querySelector(".mode-tab.active"));
+      currentFilter = "all";
+      renderFilters();
+
+      remainingKeys = [];
+      isDailyMode = false;
+      dailyBadgeEl.style.display = "none";
+      isAnimating = false;
+      clearTimeout(animTimer);
+      quoteAnimEl.classList.remove("slide-out", "slide-in");
+      showNextItem();
+    });
+
+    // ==================================================
+    // 16. АНАЛИТИКА
+    // ==================================================
+    analyticsBtn.addEventListener("click", () => {
+      pulseIcon(analyticsBtn);
+      renderAnalytics();
+      openPanel(analyticsPanel, analyticsBtn);
+      playPanelOpen();
+    });
+    closeAnalytics.addEventListener("click", () => { closePanel(analyticsPanel); playPanelClose(); });
+    analyticsPanel.addEventListener("click", (e) => { if (e.target === analyticsPanel) { closePanel(analyticsPanel); playPanelClose(); } });
+
+    function renderAnalytics() {
+      const allItems = getAllItems();
+      const total = viewedCount;
+      const unique = Object.keys(quoteStats).length;
+      const entries = Object.entries(quoteStats).sort((a, b) => b[1] - a[1]).slice(0, 3);
+
+      const tagCounts = {};
+      [...CATEGORIES.quote, ...CATEGORIES.joke].forEach(t => { tagCounts[t] = 0; });
+
+      Object.entries(quoteStats).forEach(([key, count]) => {
+        const it = allItems.find(x => itemKey(x) === key);
+        if (it && tagCounts[it.tag] !== undefined) tagCounts[it.tag] += count;
+      });
+
+      const totalTag = Object.values(tagCounts).reduce((a, b) => a + b, 0);
+      const maxTag = Math.max(1, ...Object.values(tagCounts));
+
+      function catBlock(title, tags) {
+        let html = "";
+        tags.forEach(tag => {
+          const count = tagCounts[tag] || 0;
+          const pct = totalTag > 0 ? Math.round((count / totalTag) * 100) : 0;
+          const barWidth = (count / maxTag) * 100;
+          const isTop = count === maxTag && count > 0;
+          html += `
+            <div class="cat-row">
+              <div class="cat-head">
+                <span class="cat-name">${isTop ? "🏆 " : ""}${tag.charAt(0).toUpperCase() + tag.slice(1)}</span>
+                <span class="cat-value">${count}× (${pct}%)</span>
+              </div>
+              <div class="cat-bar"><div class="cat-bar-fill" style="width:${barWidth}%"></div></div>
+            </div>
+          `;
+        });
+        return `<div class="stat-block"><h3>${title}</h3>${html}</div>`;
+      }
+
+      let topHtml = "";
+      if (entries.length === 0) {
+        topHtml = '<div class="empty-state" style="padding:10px 0;">Пока нет данных.</div>';
+      } else {
+        entries.forEach(([key, count], i) => {
+          const it = allItems.find(x => itemKey(x) === key);
+          if (!it) return;
+          const shortText = it.text.length > 60 ? it.text.slice(0, 60) + "…" : it.text;
+          topHtml += `
+            <div class="top-item">
+              <div class="top-rank">${i + 1}</div>
+              <div class="top-text">
+                ${it.type === "quote" ? "«" + shortText + "»" : shortText}
+                <span class="fav-item-author">— ${it.author || "без автора"} · ${it.type === "quote" ? "цитата" : "шутка"}</span>
+              </div>
+              <div class="top-count">${count}×</div>
+            </div>
+          `;
+        });
+      }
+
+      analyticsBody.innerHTML = `
+        <div class="stat-block">
+          <h3>Всего показов</h3>
+          <div class="stat-big">${total}</div>
+        </div>
+        <div class="stat-block">
+          <h3>Уникальных просмотрено</h3>
+          <div class="stat-big">${unique} <span style="font-size:0.9rem; color:var(--text-muted); font-weight:400;">из ${allItems.length}</span></div>
+        </div>
+        ${catBlock("Категории цитат", CATEGORIES.quote)}
+        ${catBlock("Категории шуток", CATEGORIES.joke)}
+        <div class="stat-block"><h3>Топ-3</h3>${topHtml}</div>
+      `;
+    }
+
+    // ==================================================
+    // 17. СБРОС
+    // ==================================================
+    resetAllBtn.addEventListener("click", () => {
+      pulseIcon(resetAllBtn);
+      openPanel(resetPanel, resetAllBtn);
+      playPanelOpen();
+    });
+    closeResetBtn.addEventListener("click", () => { closePanel(resetPanel); playPanelClose(); });
+    cancelResetBtn.addEventListener("click", () => { closePanel(resetPanel); playPanelClose(); });
+    resetPanel.addEventListener("click", (e) => { if (e.target === resetPanel) { closePanel(resetPanel); playPanelClose(); } });
+
+    confirmResetBtn.addEventListener("click", () => {
+      userItems = [];
+      favorites = [];
+      viewedCount = 0;
+      quoteStats = {};
+
+      localStorage.removeItem("userItems");
+      localStorage.removeItem("favorites");
+      localStorage.removeItem("viewedCount");
+      localStorage.removeItem("quoteStats");
+
+      updateCounter();
+      updateFavHeart();
+      renderFavList();
+      renderMineList();
+
+      remainingKeys = [];
+      isDailyMode = false;
+      dailyBadgeEl.style.display = "none";
+
+      closePanel(resetPanel);
+      playPanelClose();
+      showToast("Всё сброшено");
+
+      showNextItem();
+    });
+
+    // ==================================================
+    // 18. ШОРТКАТЫ
+    // ==================================================
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "Escape") {
+        [favPanel, minePanel, addPanel, analyticsPanel, resetPanel].forEach(p => {
+          if (p.classList.contains("open")) { closePanel(p); playPanelClose(); }
+        });
+        return;
+      }
+      const anyPanelOpen = [favPanel, minePanel, addPanel, analyticsPanel, resetPanel].some(p => p.classList.contains("open"));
+      if (anyPanelOpen) return;
+      if (e.code === "Space" || e.key === "ArrowRight") {
+        e.preventDefault();
+        showNextItem();
+      }
+    });
+
+    // ==================================================
+    // 19. ИНИЦИАЛИЗАЦИЯ
+    // ==================================================
+    initTheme();
+    updateCounter();
+    updateSoundIcon();
+    renderFilters();
+    renderFavList();
+    renderMineList();
+    updateFavHeart();
+    newQuoteBtn.addEventListener("click", showNextItem);
+        // Логика кнопки "Предыдущая"
+    const prevQuoteBtn = document.getElementById("prev-quote-btn");
+    if (prevQuoteBtn) {
+      prevQuoteBtn.addEventListener("click", () => {
+        if (historyStack.length === 0) {
+          showToast("Это первая цитата в истории");
+          return;
+        }
+        
+        // Достаем предыдущую цитату
+        const prevItem = historyStack.pop();
+        
+        // Чтобы при возврате назад она снова не добавилась в историю,
+        // мы временно обнуляем currentItem перед вызовом renderItem
+        currentItem = null; 
+        
+        // Показываем её (isAnimating не даст запустить два раза подряд)
+        if (isAnimating) {
+          clearTimeout(animTimer);
+          isAnimating = false;
+          quoteAnimEl.classList.remove("slide-out", "slide-in");
+        }
+        isAnimating = true;
+        playPop();
+        renderItem(prevItem, false);
+      });
+    }
+    showNextItem();
+    initSlider();
+    // ==================================================
+    // ОЧИСТКА ОТ ДУБЛЕЙ
+    // ==================================================
+    // Мы переопределяем функцию getAllItems, чтобы она не брала дубликаты
+    const originalGetAllItems = getAllItems;
+    getAllItems = function() {
+      const items = originalGetAllItems();
+      const unique = [];
+      const seen = new Set();
+      for (const item of items) {
+        const key = item.type + "|" + item.text.toLowerCase().trim() + "|" + (item.author || "").toLowerCase().trim();
+        if (!seen.has(key)) {
+          seen.add(key);
+          unique.push(item);
+        }
+      }
+      return unique;
+    };
+    
+    // Перезапускаем показ, чтобы применить очистку
+    showNextItem();
+  </script>
+
+</body>
+</html>
